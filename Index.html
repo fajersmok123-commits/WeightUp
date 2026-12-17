@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WeightUp</title>
+<meta name="claude:search" content="Prosta aplikacja treningowa na telefon do zapisywania serii, powtórzeń i RIR. Podpowiada, kiedy zwiększyć lub zmniejszyć ciężar, i zawiera opisy ćwiczeń z błędami technicznymi, mięśniami i ryzykiem bólu. Wygląd: ciemny lub jasny, duże przyciski, zakładki. Podobna do dzienników treningowych typu Strong.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1a1d21;--mu:#6b7280;--ac:#2563eb;--ok:#16a34a;--wa:#d97706;--er:#dc2626;--bd:#e5e7eb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1115;--card:#1a1d23;--tx:#eef0f3;--mu:#9aa3af;--ac:#60a5fa;--ok:#4ade80;--wa:#fbbf24;--er:#f87171;--bd:#2a2f38;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1115;--card:#1a1d23;--tx:#eef0f3;--mu:#9aa3af;--ac:#60a5fa;--ok:#4ade80;--wa:#fbbf24;--er:#f87171;--bd:#2a2f38;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:76px}
+main{max-width:520px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:0 0 10px}h2{font-size:16px;margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.mu{color:var(--mu);font-size:14px}
+select,input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:16px}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+label{font-size:12px;color:var(--mu);display:block;margin:8px 0 3px}
+button{font:inherit;border:0;border-radius:10px;padding:13px;background:var(--ac);color:#fff;font-weight:600;width:100%;margin-top:10px}
+button.g{background:transparent;color:var(--ac);border:1px solid var(--bd);margin:0;padding:8px;width:auto}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{background:none;color:var(--mu);border-radius:0;margin:0;padding:14px 4px;font-size:14px}
+nav button.on{color:var(--ac)}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;color:#fff}
+.up{background:var(--ok)}.hold{background:var(--wa)}.down{background:var(--er)}.none{background:var(--mu)}
+.set{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)}
+ul{margin:4px 0 8px;padding-left:20px}li{margin:2px 0}
+.hide{display:none}.tag{font-size:12px;color:var(--ac);font-weight:600}
+svg{width:70px;height:116px;float:right;margin:0 0 6px 10px}
+.warn{border-left:4px solid var(--er)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#2563eb;z-index:10}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff}
+.top h1{margin:0;font-size:18px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0}
+.chip{width:auto;margin:0;padding:7px 13px;border-radius:99px;background:var(--card);color:var(--tx);border:1px solid var(--bd);font-weight:500;font-size:13px;white-space:nowrap}
+.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.top .chip{background:rgba(255,255,255,.2);color:#fff;border:0;font-size:12px}
+.hero{border-left:4px solid var(--ac)}.big{font-size:20px;font-weight:700;margin:6px 0}
+.dots{display:flex;gap:6px;margin-top:6px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ac)}.dots i.on{background:var(--ok);border-color:var(--ok)}
+#tm{position:fixed;left:12px;right:12px;bottom:calc(66px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);border-radius:12px;padding:12px;text-align:center;font-weight:700;z-index:6}
+details summary{font-weight:700;cursor:pointer}.card{box-shadow:0 1px 3px rgba(0,0,0,.07)}
+nav button{font-size:11px;line-height:1.35}
+textarea{width:100%;min-height:80px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:13px monospace}
+.row select{padding:12px 4px}
+#tm.hide{display:none}
+body::before{background:var(--card)}
+.top{background:var(--card);color:var(--tx);border-bottom:1px solid var(--bd);padding:8px 12px}
+.top h1{font-size:17px;flex:1;text-align:center}
+.top .chip{background:var(--bg);color:var(--tx);border:1px solid var(--bd);min-width:44px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:0;text-align:left;font-weight:400;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.tile span{font-size:26px}.tile small{color:var(--mu);font-size:12px}
+.wide{grid-column:1/-1}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mu);justify-content:center}.lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.ph{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ph img{width:100%;border-radius:10px}
+.stk{position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.top{position:static}
+#tm{position:static;left:auto;right:auto;bottom:auto;border-radius:0;margin:0;padding:7px 12px;font-size:14px}
+.gal{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+.th{position:relative;flex:0 0 96px;height:128px;border-radius:12px;overflow:hidden;border:2px solid transparent}.th.on{border-color:var(--ac)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:10px;padding:3px 5px;line-height:1.2}
+.gal .add{flex:0 0 96px;height:128px;border:2px dashed var(--bd);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--mu);margin:0}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.cmp img{width:100%;border-radius:10px}
+:root[data-theme="black"]{--bg:#000;--card:#0a0a0a;--tx:#f5f5f5;--mu:#8e8e93;--bd:#1f1f1f;--ac:#60a5fa;--ok:#4ade80;--wa:#fbbf24;--er:#f87171;color-scheme:dark}
+.tile{position:relative;background:linear-gradient(145deg,var(--card),color-mix(in srgb,var(--c,#3b82f6) 13%,var(--card)));gap:0}
+.ic{width:46px;height:46px;border-radius:14px;background:var(--c,#3b82f6);display:flex;align-items:center;justify-content:center;font-size:23px;font-style:normal;margin-bottom:8px;box-shadow:0 4px 10px color-mix(in srgb,var(--c,#3b82f6) 35%,transparent)}
+.tile b{font-size:15px}.tile::after{content:"›";position:absolute;right:14px;top:12px;color:var(--mu);font-size:22px}
+.stats{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0}.stat{background:var(--bg);border:1px solid var(--bd);border-radius:99px;padding:5px 11px;font-size:13px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dc{width:100%;margin:0;padding:6px 0;border-radius:10px;font-size:14px;border:1px solid var(--bd);font-weight:600;line-height:1.1}.dc small{display:block;font-size:10px;min-height:12px}
+.bd{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bg2{border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}.bg2.off{opacity:.4;filter:grayscale(1)}
+</style></head><body><div class="stk"><div class="top"><button class="chip" id="bk">‹ Wstecz</button><h1 id="ttl"></h1><button class="chip" id="hm">🏠</button></div><div id="tm" class="hide"></div></div><main></main>
+
+<script>
+const G={sila:{n:"Siła",lo:3,hi:6,rir:[1,2]},masa:{n:"Masa mięśniowa",lo:6,hi:10,rir:[1,3]},spr:{n:"Ogólna sprawność",lo:10,hi:15,rir:[2,3]},red:{n:"Redukcja",lo:8,hi:12,rir:[2,3]},wl:{n:"Własny zakres",lo:6,hi:8,rir:[1,2]}};
+const E=[
+{id:"sq",n:"Przysiad ze sztangą",g:"legs",u:0,m:"Czworogłowe, pośladki, dwugłowe uda, prostowniki grzbietu, brzuch",
+s:["Sztanga na mięśniach czworobocznych, stopy na szerokość barków, palce lekko na zewnątrz","Weź wdech, napnij brzuch, zejdź kontrolowanie, biodra i kolana ruszają się razem","Zejdź do uda co najmniej równoległego do podłogi, plecy proste","Wypchnij podłogę stopami i wróć do pozycji stojącej"],
+e:["Kolana uciekają do środka","Pięty odrywają się od podłogi","„Dzióbek” – zaokrąglenie dolnego odcinka pleców na dole","Zbyt płytki zakres ruchu"],
+b:"Największy bodziec dla nóg i pośladków, wzmacnia całe ciało i poprawia mobilność bioder.",
+p:"Ból kolan (koślawienie), ból dolnego odcinka pleców (zaokrąglenie pleców), ból bioder przy złej szerokości stóp."},
+{id:"bp",n:"Wyciskanie sztangi leżąc",g:"chest",u:1,m:"Klatka piersiowa, przednie aktony barków, triceps",
+s:["Połóż się, łopatki ściągnięte i opuszczone, stopy stabilnie na ziemi","Chwyt nieco szerszy niż barki, zdejmij sztangę","Opuść ją do dolnej części klatki, łokcie ok. 45–70° od tułowia","Wyciśnij w górę, nie odrywając pośladków od ławki"],
+e:["Łokcie rozszerzone na boki do 90°","Odbijanie sztangi od klatki","Brak ściągniętych łopatek","Nadgarstki zgięte do tyłu"],
+b:"Buduje siłę i masę górnej części ciała, świetnie rozwija klatkę i triceps.",
+p:"Ból przedniej części barku (łokcie za szeroko), ból nadgarstków (zgięty nadgarstek), ból łokci przy zbyt dużym ciężarze."},
+{id:"dl",n:"Martwy ciąg",g:"back",u:0,m:"Prostowniki grzbietu, pośladki, dwugłowe uda, chwyt, czworoboczne",
+s:["Stopy na szerokość bioder, sztanga nad środkiem stopy","Zegnij biodra, chwyć sztangę, plecy proste, klatka do przodu","Napnij plecy („wyciśnij powietrze z pachami”) i wstań, pchając podłogę","Sztanga cały czas blisko nóg, na górze zablokuj biodra"],
+e:["Zaokrąglone plecy","Sztanga daleko od nóg","Zbyt szybkie szarpnięcie z dołu","Przeprost w lędźwiach na górze"],
+b:"Wzmacnia cały tył ciała, poprawia siłę chwytu i postawę.",
+p:"Ból dolnego odcinka pleców (zaokrąglenie lub przeprost), ból dwugłowych ud przy zbyt gwałtownym starcie."},
+{id:"row",n:"Wiosłowanie sztangą",g:"back",u:1,m:"Najszerszy grzbietu, mięśnie równoległoboczne, tylne aktony barków, biceps",
+s:["Pochyl tułów do ok. 45°, plecy proste, kolana lekko ugięte","Przyciągnij sztangę do podbrzusza, łokcie wzdłuż ciała","Ściągnij łopatki, zatrzymaj na sekundę","Opuść kontrolowanie bez odrywania tułowia"],
+e:["Zbyt duży rozmach tułowiem","Ciągnięcie rękami zamiast łopatkami","Zaokrąglone plecy","Przyciąganie do klatki zamiast do brzucha"],
+b:"Pogrubia plecy, poprawia postawę i równoważy wyciskanie.",
+p:"Ból dolnego odcinka pleców (zaokrąglenie), ból bicepsa lub łokcia przy ciągnięciu samymi rękami."},
+{id:"pd",n:"Ściąganie drążka do klatki",g:"back",u:1,m:"Najszerszy grzbietu, biceps, tylne aktony barków",
+s:["Usiądź, udo zablokowane pod wałkami, chwyt szerszy niż barki","Lekko odchyl tułów, klatka do przodu","Ściągnij drążek do górnej części klatki, łokcie w dół i do boków","Wróć powoli do pełnego wyprostu rąk"],
+e:["Bujanie całym tułowiem","Ściąganie za kark","Podciąganie barków do uszu","Zbyt krótki ruch"],
+b:"Bezpieczny sposób na budowę szerokich pleców, dobry krok do podciągania.",
+p:"Ból barków (ściąganie za kark), ból łokci przy zbyt dużym ciężarze i szarpaniu."},
+{id:"ohp",n:"Wyciskanie nad głowę",g:"shoulders",u:1,m:"Barki, triceps, górna klatka, brzuch (stabilizacja)",
+s:["Stań stabilnie, sztanga na obojczykach, łokcie lekko przed sobą","Napnij brzuch i pośladki","Wyciśnij prosto w górę, głowa lekko się cofa, potem „wchodzi pod sztangę”","Zablokuj ręce nad głową i opuść do obojczyków"],
+e:["Mocny przeprost w lędźwiach","Łokcie za bardzo na boki","Brak napięcia brzucha","Odbijanie nogami bez planu"],
+b:"Silne, szerokie barki, mocna stabilizacja tułowia.",
+p:"Ból lędźwi (przeprost), ból barku (brak mobilności lub zła ścieżka sztangi)."},
+{id:"lp",n:"Wyciskanie nogami na suwnicy",g:"legs",u:0,m:"Czworogłowe, pośladki, dwugłowe uda",
+s:["Plecy i pośladki całe przy oparciu, stopy na szerokość barków","Zwolnij blokady, opuszczaj platformę kontrolowanie","Zejdź tak głęboko, aby dolne plecy nie odrywały się od oparcia","Wypchnij, nie blokując kolan do końca"],
+e:["Odrywanie pośladków od siedziska","Pełne blokowanie kolan na górze","Kolana do środka","Zbyt płytki zakres ruchu"],
+b:"Duży bodziec dla nóg przy mniejszym obciążeniu pleców, dobry dla początkujących.",
+p:"Ból kolan (blokowanie i koślawienie), ból lędźwi (zaokrąglone biodra na dole)."},
+{id:"ht",n:"Hip thrust",g:"legs",u:0,m:"Pośladki, dwugłowe uda, prostowniki grzbietu",
+s:["Łopatki oparte o ławkę, sztanga na biodrach (z podkładką)","Stopy na szerokość bioder, kolana ok. 90° na górze","Wypchnij biodra w górę, brodę lekko schowaj","Zatrzymaj sekundę, napinając pośladki, i opuść"],
+e:["Przeprost w lędźwiach na górze","Stopy za blisko lub za daleko","Odpychanie się plecami zamiast pośladkami","Brak pełnego wyprostu bioder"],
+b:"Najlepsze ćwiczenie na pośladki, poprawia siłę biodra i skoku.",
+p:"Ból lędźwi (przeprost), skurcze dwugłowych ud (stopy za daleko)."},
+{id:"cu",n:"Uginanie ramion z hantlami",g:"arms",u:1,m:"Biceps, mięsień ramienny, przedramiona",
+s:["Stań prosto, łokcie przy tułowiu","Ugnij ramiona, obracając nadgarstki dłońmi w górę","Zatrzymaj chwilę na górze","Opuść powoli, 2–3 sekundy"],
+e:["Bujanie tułowiem","Łokcie uciekają do przodu","Za szybkie opuszczanie","Niepełny wyprost na dole"],
+b:"Silniejsze i większe ramiona, lepszy chwyt.",
+p:"Ból łokcia lub nadgarstka (zbyt duży ciężar, szarpanie)."},
+{id:"tr",n:"Prostowanie ramion na wyciągu",g:"arms",u:1,m:"Triceps",
+s:["Stań blisko wyciągu, łokcie przy tułowiu","Prostuj ramiona do pełnego wyprostu","Zatrzymaj sekundę, napinając triceps","Wracaj powoli, łokcie nie odchodzą od ciała"],
+e:["Łokcie odpływają do przodu","Wyciskanie ciężarem tułowia","Brak pełnego wyprostu","Za szybki powrót"],
+b:"Skutecznie izoluje triceps i wspiera wyciskanie.",
+p:"Ból łokci (zbyt duży ciężar), ból barków (łokcie w ruchu)."},
+{id:`ip`,n:`Wyciskanie hantli na skosie`,g:`chest`,u:1,m:`Górna klatka, przednie aktony barków, triceps`,s:[`Ławka ok. 30°, łopatki ściągnięte`,`Opuść hantle do poziomu klatki, łokcie ok. 60° od tułowia`,`Wyciśnij w górę, hantle schodzą się nad klatką`],e:[`Ławka zbyt stroma (pracują barki)`,`Łokcie szeroko na boki`,`Zbyt szybkie opuszczanie`],b:`Rozwija górę klatki, większy zakres ruchu niż ze sztangą.`,p:`Ból przedniej części barku (zbyt stroma ławka, łokcie szeroko).`},
+{id:`pu`,n:`Pompki`,g:`chest`,u:1,m:`Klatka, triceps, barki, brzuch`,s:[`Dłonie nieco szerzej niż barki, ciało jak deska`,`Opuść klatkę do ziemi, łokcie ok. 45°`,`Wypchnij ciało do pełnego wyprostu`],e:[`Opadające biodra`,`Łokcie na boki`,`Niepełny zakres`],b:`Siła bez sprzętu, łatwe do dostosowania do poziomu (kolana, podwyższenie).`,p:`Ból nadgarstków (zła pozycja dłoni), ból lędźwi (opadające biodra).`},
+{id:`pc`,n:`Rozpiętki na maszynie (butterfly)`,g:`chest`,u:1,m:`Klatka piersiowa, przednie aktony barków`,s:[`Plecy przy oparciu, łokcie na wysokości klatki`,`Złącz ramiona przed sobą, napnij klatkę`,`Wróć powoli, bez przeciągania barków do tyłu`],e:[`Zbyt duży ciężar i szarpanie`,`Barki wysunięte do przodu`,`Odrywanie pleców od oparcia`],b:`Izoluje klatkę, bezpieczne dla początkujących.`,p:`Ból przodu barku (zbyt głębokie rozciąganie z dużym ciężarem).`},
+{id:`pl`,n:`Podciąganie na drążku`,g:`back`,u:1,m:`Najszerszy grzbietu, biceps, mięśnie czworoboczne, przedramiona`,s:[`Chwyt nieco szerszy niż barki, zwis z aktywnymi łopatkami`,`Ściągnij łopatki, podciągnij się brodą nad drążek`,`Opuść kontrolowanie do pełnego wyprostu`],e:[`Kipping (bujanie nogami)`,`Niepełny wyprost na dole`,`Wysunięta broda zamiast ruchu łokci`],b:`Najlepszy test siły górnej połowy ciała, szerokie plecy.`,p:`Ból łokci (szarpanie, duża objętość), ból barków (zwis bez napięcia łopatek).`},
+{id:`or`,n:`Wiosłowanie hantlą jednorącz`,g:`back`,u:1,m:`Najszerszy grzbietu, równoległoboczne, biceps`,s:[`Podeprzyj się kolanem i ręką na ławce, plecy proste`,`Przyciągnij hantlę do biodra, łokieć przy ciele`,`Opuść do pełnego wyprostu, bez skrętu tułowia`],e:[`Skręcanie tułowia`,`Ciągnięcie do barku zamiast do biodra`,`Zbyt krótki ruch`],b:`Wyrównuje siłę stron, mniej obciąża lędźwia niż wiosłowanie sztangą.`,p:`Ból lędźwi (skręt i zaokrąglenie), ból łokcia przy szarpaniu.`},
+{id:`lr`,n:`Unoszenie hantli bokiem`,g:`shoulders`,u:1,m:`Środkowe aktony barków`,s:[`Stań prosto, lekko ugięte łokcie`,`Unieś ręce na boki do wysokości barków`,`Opuść powoli, bez bujania tułowia`],e:[`Zbyt duży ciężar i bujanie`,`Barki podciągnięte do uszu`,`Unoszenie powyżej barków`],b:`Szerokie barki, wizualnie powiększa sylwetkę.`,p:`Ból barku (zbyt duży ciężar, wysoko uniesione ręce).`},
+{id:`fp`,n:`Face pull`,g:`shoulders`,u:1,m:`Tylne aktony barków, mięśnie rotatorów, czworoboczne`,s:[`Linka na wysokości twarzy, chwyt linowy`,`Przyciągnij do twarzy, łokcie wysoko i na boki`,`Zatrzymaj, ściągnij łopatki, wróć powoli`],e:[`Za duży ciężar i odchylanie tułowia`,`Łokcie nisko`,`Brak ściągnięcia łopatek`],b:`Zdrowe barki, lepsza postawa, równowaga do wyciskania.`,p:`Rzadko: napięcie karku przy podciąganiu barków.`},
+{id:`bs`,n:`Przysiad bułgarski`,g:`legs`,u:0,m:`Czworogłowe, pośladki, mięśnie stabilizujące`,s:[`Tylna stopa na ławce, przednia ok. 60–80 cm przed nią`,`Zejdź, tułów lekko pochylony, kolano nad stopą`,`Wypchnij przednią nogą do wyprostu`],e:[`Stopa za blisko ławki`,`Kolano do środka`,`Opieranie się na tylnej nodze`],b:`Silne nogi i równowaga, wyrównuje różnice między stronami.`,p:`Ból przedniego kolana (zła odległość stopy), ból biodra tylnej nogi.`},
+{id:`rd`,n:`Rumuński martwy ciąg`,g:`legs`,u:0,m:`Dwugłowe uda, pośladki, prostowniki grzbietu`,s:[`Sztanga na udach, kolana lekko ugięte`,`Wypchnij biodra do tyłu, sztanga blisko nóg`,`Zejdź do rozciągnięcia ud, wróć napinając pośladki`],e:[`Zaokrąglone plecy`,`Przysiad zamiast zawiasu biodrowego`,`Sztanga daleko od nóg`],b:`Silny tył ud i pośladki, mniejsze ryzyko kontuzji ścięgien.`,p:`Ból lędźwi (zaokrąglenie), ciągnięcie w dwugłowych (zbyt duży zakres).`},
+{id:`lc`,n:`Uginanie nóg leżąc`,g:`legs`,u:0,m:`Dwugłowe uda`,s:[`Wałek tuż nad piętami, biodra przy ławce`,`Ugnij nogi do pełnego skurczu`,`Opuść powoli, 2–3 sekundy`],e:[`Unoszenie bioder`,`Szarpanie`,`Niepełny wyprost`],b:`Izolacja dwugłowych, wspiera zdrowie kolan.`,p:`Skurcze lub ból tyłu uda (szarpanie z dużym ciężarem).`},
+{id:`cr`,n:`Wspięcia na palce`,g:`legs`,u:0,m:`Łydki`,s:[`Palce na podwyższeniu, pięty swobodnie`,`Wspinaj się maksymalnie wysoko`,`Opuść pięty poniżej poziomu palców, zatrzymaj na dole`],e:[`Za krótki zakres`,`Odbijanie`,`Ugięte kolana`],b:`Mocne łydki, stabilne kostki.`,p:`Ból ścięgna Achillesa (zbyt gwałtowny start z dużym ciężarem).`},
+{id:`lh`,n:`Unoszenie nóg w zwisie`,g:`core`,u:1,m:`Prosty brzucha, zginacze bioder`,s:[`Zwis na drążku, łopatki aktywne`,`Unieś nogi, podwijając miednicę`,`Opuść powoli, bez bujania`],e:[`Bujanie ciałem`,`Ruch tylko z bioder (bez podwinięcia miednicy)`,`Szybkie opuszczanie`],b:`Silny brzuch i kontrola tułowia.`,p:`Ból lędźwi (przeprost przy opuszczaniu), ból chwytu/przedramion.`}
+];
+const GN={chest:"Klatka",back:"Plecy",shoulders:"Barki",arms:"Ramiona",legs:"Nogi",core:"Brzuch"};
+const EN={sq:"Barbell Squat",bp:"Bench Press",dl:"Deadlift",row:"Barbell Row",pd:"Lat Pulldown",ohp:"Overhead Press",lp:"Leg Press",ht:"Hip Thrust",cu:"Dumbbell Curl",tr:"Triceps Pushdown",ip:"Incline Dumbbell Press",pu:"Push-up",pc:"Pec Deck Fly",pl:"Pull-up",or:"One-arm Dumbbell Row",lr:"Lateral Raise",fp:"Face Pull",bs:"Bulgarian Split Squat",rd:"Romanian Deadlift",lc:"Lying Leg Curl",cr:"Standing Calf Raise",lh:"Hanging Leg Raise"};
+E.forEach(e=>e.en=EN[e.id]||"");
+const GEN={
+chest:{s:["Ustaw siedzisko lub ławkę tak, by uchwyty były na wysokości środka klatki","Ściągnij łopatki, stopy stabilnie na podłodze","Wyciskaj płynnie, opuszczaj 2–3 sekundy"],e:["Odrywanie pośladków i barków od oparcia","Łokcie szeroko na boki","Szarpanie i brak kontroli w dolnej fazie"],b:"Rozwija klatkę i triceps, maszyny ułatwiają kontrolę ruchu.",p:"Ból przodu barku (łokcie za szeroko, zbyt głęboki zakres)."},
+back:{s:["Ustaw siedzisko tak, by ruch zaczynał się z pełnego wyprostu rąk","Zacznij od ściągnięcia łopatek, potem zginaj łokcie","Zatrzymaj na sekundę i wracaj powoli"],e:["Bujanie tułowiem","Ciągnięcie samymi rękami","Barki podciągnięte do uszu"],b:"Pogrubia plecy i poprawia postawę.",p:"Ból dolnego odcinka pleców (zaokrąglenie), ból łokci przy szarpaniu."},
+shoulders:{s:["Ustaw ławkę lub siedzisko tak, by uchwyty były na wysokości barków","Napnij brzuch, nie wyginaj lędźwi","Ruch płynny, bez bujania"],e:["Przeprost w lędźwiach","Zbyt duży ciężar i bujanie","Łokcie za bardzo do tyłu"],b:"Szerokie, stabilne barki.",p:"Ból barku (zbyt duży ciężar, zła ścieżka ruchu)."},
+arms:{s:["Łokcie przy tułowiu lub oparte o podpórkę","Pełny zakres ruchu, powrót 2–3 sekundy","Nie bujaj tułowiem"],e:["Bujanie ciałem","Łokcie uciekają","Niepełny wyprost"],b:"Większe i silniejsze ramiona.",p:"Ból łokcia lub nadgarstka (szarpanie, zbyt duży ciężar)."},
+legs:{s:["Ustaw siedzisko lub stopy na szerokość barków, plecy oparte","Opuszczaj kontrolowanie, kolana zgodnie z linią stóp","Wypchnij bez blokowania kolan do końca"],e:["Kolana do środka","Odrywanie bioder od oparcia","Zbyt krótki zakres"],b:"Silne nogi i pośladki.",p:"Ból kolan (koślawienie, blokowanie), ból lędźwi (zaokrąglone biodra)."},
+core:{s:["Napnij brzuch, podwiń miednicę","Ruch powolny, wydech przy skurczu","Nie ciągnij głowy rękami"],e:["Szarpanie","Ciągnięcie za kark","Ruch z samych bioder"],b:"Silny brzuch i stabilny tułów.",p:"Ból lędźwi (przeprost) lub karku (ciągnięcie głowy)."}};
+`sbp|Wyciskanie na suwnicy Smitha leżąc|Smith Machine Bench Press|chest|1|Klatka, triceps, barki
+sip|Wyciskanie na Smithcie na skosie|Smith Incline Press|chest|1|Górna klatka, barki, triceps
+mcp|Wyciskanie na maszynie siedząc|Machine Chest Press|chest|1|Klatka, triceps
+hcp|Wyciskanie na maszynie Hammer|Hammer Strength Chest Press|chest|1|Klatka, triceps
+hip|Wyciskanie Hammer na skosie|Hammer Incline Press|chest|1|Górna klatka, barki
+dbp|Wyciskanie hantli leżąc|Dumbbell Bench Press|chest|1|Klatka, triceps, barki
+dfl|Rozpiętki z hantlami|Dumbbell Fly|chest|1|Klatka
+cf|Krzyżowanie linek na wyciągu|Cable Crossover|chest|1|Klatka
+dip|Dipy na poręczach|Chest Dips|chest|1|Dolna klatka, triceps
+hrow|Wiosłowanie na maszynie Hammer|Hammer Strength Row|back|1|Najszerszy grzbietu, mięśnie równoległoboczne
+mrow|Wiosłowanie na maszynie siedząc|Seated Machine Row|back|1|Środek pleców, biceps
+crow|Wiosłowanie na wyciągu siedząc|Seated Cable Row|back|1|Środek pleców, biceps
+tbr|Wiosłowanie T-bar|T-Bar Row|back|1|Grubość pleców, tylne aktony barków
+srow|Wiosłowanie na Smithcie|Smith Machine Row|back|1|Plecy, biceps
+sar|Prostowanie ramion na wyciągu górnym|Straight-Arm Pulldown|back|1|Najszerszy grzbietu
+hpd|Ściąganie na maszynie Hammer|Hammer Pulldown|back|1|Najszerszy grzbietu, biceps
+chu|Podciąganie podchwytem|Chin-up|back|1|Najszerszy grzbietu, biceps
+hex|Wyprosty tułowia na ławce rzymskiej|Back Extension|back|0|Prostowniki grzbietu, pośladki
+shr|Szrugsy z hantlami|Dumbbell Shrug|back|1|Mięśnie czworoboczne
+smp|Wyciskanie nad głowę na Smithcie|Smith Overhead Press|shoulders|1|Barki, triceps
+dsp|Wyciskanie hantli siedząc|Seated Dumbbell Shoulder Press|shoulders|1|Barki, triceps
+msp|Wyciskanie barków na maszynie|Machine Shoulder Press|shoulders|1|Barki, triceps
+hsp|Wyciskanie barków Hammer|Hammer Shoulder Press|shoulders|1|Barki, triceps
+ar|Arnoldki|Arnold Press|shoulders|1|Barki
+clr|Unoszenie bokiem na wyciągu|Cable Lateral Raise|shoulders|1|Środkowe aktony barków
+fr|Unoszenie hantli przodem|Front Raise|shoulders|1|Przednie aktony barków
+rdf|Odwrotne rozpiętki na maszynie|Reverse Pec Deck|shoulders|1|Tylne aktony barków
+rfl|Odwrotne rozpiętki z hantlami|Rear Delt Fly|shoulders|1|Tylne aktony barków
+hcu|Uginanie młotkowe|Hammer Curl|arms|1|Biceps, mięsień ramienno-promieniowy
+bcu|Uginanie sztangi łamanej|EZ-Bar Curl|arms|1|Biceps
+pcu|Uginanie na modlitewniku|Preacher Curl|arms|1|Biceps
+ccu|Uginanie na wyciągu|Cable Curl|arms|1|Biceps
+icu|Uginanie hantli na ławce skośnej|Incline Dumbbell Curl|arms|1|Biceps (długa głowa)
+fp2|Wyciskanie francuskie|Skull Crusher|arms|1|Triceps
+oet|Prostowanie ramion z hantlą zza głowy|Overhead Triceps Extension|arms|1|Triceps (długa głowa)
+cts|Wyciskanie wąsko|Close-Grip Bench Press|arms|1|Triceps, klatka
+kb|Odrzut hantli (kickback)|Triceps Kickback|arms|1|Triceps
+mte|Prostowanie ramion na maszynie|Machine Triceps Extension|arms|1|Triceps
+sms|Przysiad na suwnicy Smitha|Smith Machine Squat|legs|0|Czworogłowe, pośladki
+hsq|Przysiad na maszynie Hack|Hack Squat|legs|0|Czworogłowe, pośladki
+gs|Przysiad goblet|Goblet Squat|legs|0|Czworogłowe, pośladki, brzuch
+lex|Prostowanie nóg na maszynie|Leg Extension|legs|0|Czworogłowe
+slc|Uginanie nóg siedząc|Seated Leg Curl|legs|0|Dwugłowe uda
+hlp|Wyciskanie nóg na maszynie Hammer|Hammer Leg Press|legs|0|Czworogłowe, pośladki
+lun|Wykroki z hantlami|Dumbbell Lunge|legs|0|Czworogłowe, pośladki
+swl|Wykroki na Smithcie|Smith Machine Lunge|legs|0|Czworogłowe, pośladki
+add|Przywodziciele na maszynie|Hip Adduction|legs|0|Przywodziciele ud
+abd|Odwodziciele na maszynie|Hip Abduction|legs|0|Pośladek średni
+sct|Wspięcia na palce siedząc|Seated Calf Raise|legs|0|Płaszczkowaty łydki
+shd|Martwy ciąg na prostych nogach z hantlami|Dumbbell Romanian Deadlift|legs|0|Dwugłowe uda, pośladki
+sdl|Martwy ciąg sumo|Sumo Deadlift|legs|0|Pośladki, przywodziciele, plecy
+hts|Hip thrust na Smithcie|Smith Machine Hip Thrust|legs|0|Pośladki
+glb|Odwodzenie nogi na wyciągu w tył|Cable Glute Kickback|legs|0|Pośladki
+ccr|Brzuszki na wyciągu|Cable Crunch|core|1|Prosty brzucha
+abm|Brzuszki na maszynie|Ab Crunch Machine|core|1|Prosty brzucha
+rtw|Russian twist|Russian Twist|core|1|Skośne brzucha
+wch|Drwal na wyciągu|Cable Woodchop|core|1|Skośne brzucha
+cru|Brzuszki|Crunch|core|1|Prosty brzucha
+wcu|Uginanie nadgarstków|Wrist Curl|arms|1|Zginacze nadgarstka, przedramię
+wex|Prostowanie nadgarstków|Reverse Wrist Curl|arms|1|Prostowniki nadgarstka, przedramię
+rcu|Uginanie sztangi nachwytem|Reverse Curl|arms|1|Mięsień ramienno-promieniowy, przedramię
+dcp|Wyciskanie na skosie ujemnym|Decline Bench Press|chest|1|Dolna klatka, triceps
+clh|Rozpiętki na wyciągu z dołu do góry|Low-to-High Cable Fly|chest|1|Górna klatka
+jmp|Wyciskanie JM (JM Press)|JM Press|arms|1|Triceps; pomocniczo przedni akton barków, klatka
+calp|Wyciskanie kalifornijskie (California Press)|California Press|arms|1|Triceps; pomocniczo przedni akton barków, klatka
+rdte|Prostowanie ramion z hantlami z ruchem cofającym|Rolling Dumbbell Triceps Extension|arms|1|Triceps (głowa długa); pomocniczo klatka, barki
+tpr|Wyciskanie Tate (Tate Press)|Tate Press|arms|1|Triceps; pomocniczo przedni akton barków
+hxp|Wyciskanie hantli młotkowo (Hex Press)|Hex Press|chest|1|Klatka; pomocniczo triceps, przedni akton barków
+brp|Wyciskanie Bradforda (Bradford Press)|Bradford Press|shoulders|1|Przedni i boczny akton barków; pomocniczo triceps, górna klatka
+lur|Unoszenie hantli w stylu Lu (Lu Raises)|Lu Raises|shoulders|1|Boczny i przedni akton barków; pomocniczo stożek rotatorów
+kls|Szrugsy Kelso (Kelso Shrugs)|Kelso Shrugs|back|1|Środkowa i dolna część czworobocznego; pomocniczo równoległoboczne
+pyr|Unoszenie ramion w literę Y (Prone Y Raise)|Prone Y Raise|back|1|Dolna część czworobocznego; pomocniczo tylne barki, stożek rotatorów
+mrw|Wiosłowanie Meadowsa (Meadows Row)|Meadows Row|back|1|Najszerszy grzbietu; pomocniczo obły większy, czworoboczny, tylne barki, biceps
+klr|Wiosłowanie Kelso (Kelso Row)|Kelso Row|back|1|Równoległoboczne, środek czworobocznego; pomocniczo tylne barki, najszerszy
+bcl|Uginanie Bayesian (z linką za tułowiem)|Bayesian Curl|arms|1|Biceps; pomocniczo mięsień ramienny, ramienno-promieniowy
+dcl|Uginanie przeciągane (Drag Curl)|Drag Curl|arms|1|Biceps; pomocniczo mięsień ramienny, ramienno-promieniowy
+cyq|Przysiad kolarski (Cyclist Squat)|Cyclist Squat|legs|0|Czworogłowe; pomocniczo pośladki, przywodziciele
+ssq|Przysiad syzyfowy (Sissy Squat)|Sissy Squat|legs|0|Czworogłowe; pomocniczo zginacze biodra
+cph|Deska kopenhaska (Copenhagen Plank) – wpisuj sekundy|Copenhagen Plank|core|1|Przywodziciele; pomocniczo brzuch, skośne, pośladki
+spq|Przysiad hiszpański (Spanish Squat)|Spanish Squat|legs|0|Czworogłowe; pomocniczo pośladki, stabilizatory tułowia
+rnc|Odwrotne nordyckie (Reverse Nordic Curl)|Reverse Nordic Curl|legs|0|Czworogłowe; pomocniczo zginacze biodra
+pdi|Pompki diamentowe|Diamond Push-up|arms|1|Triceps, klatka
+pwd|Pompki szerokie|Wide Push-up|chest|1|Klatka, barki
+pdc|Pompki z nogami na podwyższeniu|Decline Push-up|chest|1|Górna klatka, przedni akton barków
+pin|Pompki z rękami na podwyższeniu|Incline Push-up|chest|1|Dolna klatka, triceps (łatwiejszy wariant)
+parc|Pompki łucznicze (Archer Push-up)|Archer Push-up|chest|1|Klatka, triceps, barki
+ppk|Pompki pike|Pike Push-up|shoulders|1|Barki, triceps
+hspu|Pompki w staniu na rękach|Handstand Push-up|shoulders|1|Barki, triceps, górna klatka
+bdp|Dipy na ławce|Bench Dips|arms|1|Triceps, przedni akton barków
+irw|Podciąganie australijskie|Inverted Row|back|1|Środek pleców, biceps, tylne barki
+mup|Muscle-up|Muscle-up|back|1|Najszerszy grzbietu, triceps, klatka
+flr|Unoszenie w zwisie – front lever (progresja)|Front Lever Raise|back|1|Najszerszy grzbietu, brzuch
+hkr|Unoszenie kolan w zwisie|Hanging Knee Raise|core|1|Prosty brzucha, zginacze biodra
+ttb|Toes to bar|Toes to Bar|core|1|Prosty brzucha, zginacze biodra, chwyt
+lsit|L-sit – wpisuj sekundy|L-sit|core|1|Prosty brzucha, zginacze biodra, triceps
+plk|Deska (Plank) – wpisuj sekundy|Plank|core|1|Prosty brzucha, stabilizatory
+spl|Deska boczna – wpisuj sekundy|Side Plank|core|1|Skośne brzucha, pośladek średni
+dbg|Martwy robak (Dead Bug)|Dead Bug|core|1|Prosty brzucha, głębokie mięśnie brzucha
+awr|Rolowanie z kółkiem|Ab Wheel Rollout|core|1|Prosty brzucha, najszerszy grzbietu
+hhd|Pozycja łódeczki (Hollow Hold) – wpisuj sekundy|Hollow Body Hold|core|1|Prosty brzucha
+pst|Przysiad na jednej nodze (pistolet)|Pistol Squat|legs|0|Czworogłowe, pośladki, równowaga
+bsq|Przysiad z masą ciała|Bodyweight Squat|legs|0|Czworogłowe, pośladki
+jsq|Przysiad z wyskokiem|Jump Squat|legs|0|Czworogłowe, pośladki, łydki
+wlu|Wykroki chodzone|Walking Lunge|legs|0|Czworogłowe, pośladki
+rlu|Wykroki w tył|Reverse Lunge|legs|0|Czworogłowe, pośladki
+stp|Wejścia na podwyższenie (step-up)|Step-up|legs|0|Czworogłowe, pośladki
+gbr|Mostek biodrowy|Glute Bridge|legs|0|Pośladki, dwugłowe uda
+sgb|Mostek biodrowy jednonóż|Single-leg Glute Bridge|legs|0|Pośladki, dwugłowe uda
+nrc|Uginanie nordyckie (Nordic Hamstring Curl)|Nordic Hamstring Curl|legs|0|Dwugłowe uda
+slr|Wspięcia na palce jednonóż|Single-leg Calf Raise|legs|0|Łydki
+wsit|Krzesełko przy ścianie – wpisuj sekundy|Wall Sit|legs|0|Czworogłowe, pośladki
+bjp|Skoki na skrzynię|Box Jump|legs|0|Czworogłowe, pośladki, łydki
+spm|Superman|Superman|back|1|Prostowniki grzbietu, pośladki
+gmn|Dzień dobry (Good Morning)|Good Morning|back|1|Prostowniki grzbietu, dwugłowe uda
+bfp|Face pull z gumą|Band Face Pull|shoulders|1|Tylne aktony barków, stożek rotatorów
+bpa|Rozciąganie gumy w poziomie (band pull-apart)|Band Pull-Apart|shoulders|1|Tylne aktony barków, równoległoboczne
+bnc|Uginanie ramion z gumą|Band Curl|arms|1|Biceps
+bnt|Prostowanie ramion z gumą|Band Triceps Pushdown|arms|1|Triceps
+bnp|Wyciskanie z gumą|Band Chest Press|chest|1|Klatka, triceps
+bnr|Wiosłowanie z gumą|Band Row|back|1|Środek pleców, biceps
+bnl|Ściąganie z gumą|Band Lat Pulldown|back|1|Najszerszy grzbietu, biceps
+bnq|Przysiad z gumą|Banded Squat|legs|0|Czworogłowe, pośladki
+bmw|Marsz z gumą na boki (monster walk)|Banded Lateral Walk|legs|0|Pośladek średni
+bnh|Hip thrust z gumą|Banded Hip Thrust|legs|0|Pośladki
+blr|Unoszenie bokiem z gumą|Band Lateral Raise|shoulders|1|Boczny akton barków
+bno|Wyciskanie nad głowę z gumą|Band Overhead Press|shoulders|1|Barki, triceps
+ppr|Pallof press|Pallof Press|core|1|Skośne brzucha, stabilizatory tułowia
+scr|Wiosłowanie jednorącz na wyciągu|Single-Arm Cable Row|back|1|Środek pleców, najszerszy grzbietu
+ccp|Wyciskanie na wyciągu stojąc|Cable Chest Press|chest|1|Klatka, triceps
+sac|Uginanie jednorącz na wyciągu|Single-Arm Cable Curl|arms|1|Biceps
+sat|Prostowanie jednorącz na wyciągu|Single-Arm Triceps Pushdown|arms|1|Triceps
+crd|Odwrotne rozpiętki na wyciągu|Cable Rear Delt Fly|shoulders|1|Tylne aktony barków
+cpt|Pull-through na wyciągu|Cable Pull-Through|legs|0|Pośladki, dwugłowe uda
+cha|Odwodzenie nogi na wyciągu|Cable Hip Abduction|legs|0|Pośladek średni
+cad|Przywodzenie nogi na wyciągu|Cable Hip Adduction|legs|0|Przywodziciele
+ddp|Wyciskanie hantli na skosie ujemnym|Decline Dumbbell Press|chest|1|Dolna klatka, triceps
+ifl|Rozpiętki na ławce skośnej|Incline Dumbbell Fly|chest|1|Górna klatka
+dpo|Pullover z hantlą|Dumbbell Pullover|back|1|Najszerszy grzbietu, klatka
+csr|Wiosłowanie na ławce skośnej (oparty klatką)|Chest-Supported Row|back|1|Środek pleców, tylne barki
+rhy|Odwrotne wyprosty na ławce|Reverse Hyperextension|legs|0|Pośladki, prostowniki grzbietu
+dsu|Brzuszki na ławce skośnej|Decline Sit-up|core|1|Prosty brzucha
+blh|Unoszenie nóg na ławce|Bench Leg Raise|core|1|Dolny brzuch
+ksw|Odważnik – wymachy (kettlebell swing)|Kettlebell Swing|legs|0|Pośladki, dwugłowe uda, plecy
+tgu|Turkish get-up|Turkish Get-up|core|1|Skośne brzucha, barki, stabilizatory
+fwk|Spacer farmera|Farmer's Carry|arms|1|Przedramiona, chwyt, kaptury
+lmp|Landmine press|Landmine Press|shoulders|1|Przedni akton barków, górna klatka
+lmr|Landmine row|Landmine Row|back|1|Środek pleców, najszerszy grzbietu
+msl|Rzuty piłką lekarską o ziemię|Medicine Ball Slam|core|1|Brzuch, barki, najszerszy grzbietu
+tib|Unoszenie palców stóp (tibialis raise)|Tibialis Raise|legs|0|Piszczelowy przedni
+wrr|Rolowanie nadgarstków (wrist roller)|Wrist Roller|arms|1|Przedramiona
+pdw|Ściąganie drążka – chwyt szeroki|Lat Pulldown – Wide Grip|back|1|Najszerszy grzbietu (część zewnętrzna), biceps
+pdn|Ściąganie drążka – chwyt wąski (V)|Lat Pulldown – Close Grip|back|1|Najszerszy grzbietu (dół), biceps
+pdu|Ściąganie drążka – podchwyt|Lat Pulldown – Underhand Grip|back|1|Najszerszy grzbietu, biceps
+pdh|Ściąganie drążka – chwyt neutralny|Lat Pulldown – Neutral Grip|back|1|Najszerszy grzbietu, biceps
+pds|Ściąganie jednorącz na wyciągu|Single-Arm Pulldown|back|1|Najszerszy grzbietu
+crw|Wiosłowanie na wyciągu – chwyt szeroki|Seated Cable Row – Wide Grip|back|1|Górne plecy, tylne aktony barków
+crn|Wiosłowanie na wyciągu – chwyt neutralny (V)|Seated Cable Row – Neutral Grip|back|1|Środek pleców, najszerszy grzbietu
+cro|Wiosłowanie na wyciągu – podchwyt|Seated Cable Row – Underhand Grip|back|1|Dolne plecy, biceps
+pwu|Podciąganie – chwyt szeroki|Wide-Grip Pull-up|back|1|Najszerszy grzbietu
+pwn|Podciąganie – chwyt neutralny|Neutral-Grip Pull-up|back|1|Najszerszy grzbietu, biceps
+dbn|Wyciskanie hantli – chwyt neutralny|Neutral-Grip Dumbbell Press|chest|1|Klatka, triceps, barki
+trp|Prostowanie ramion – drążek prosty|Triceps Pushdown – Straight Bar|arms|1|Triceps
+trv|Prostowanie ramion – uchwyt V|Triceps Pushdown – V-Bar|arms|1|Triceps
+trr|Prostowanie ramion – lina|Triceps Pushdown – Rope|arms|1|Triceps
+tru|Prostowanie ramion – podchwyt|Reverse-Grip Triceps Pushdown|arms|1|Triceps (głowa przyśrodkowa)
+ccb|Uginanie na wyciągu – drążek prosty|Cable Curl – Straight Bar|arms|1|Biceps
+ccn|Uginanie na wyciągu – lina (chwyt neutralny)|Cable Rope Hammer Curl|arms|1|Mięsień ramienny, biceps`.split("\n").forEach(l=>{const[id,n,en,g,u,m]=l.split("|"),q=GEN[g];E.push({id,n,en,g,u:+u,m,s:(/Smith/.test(en)?["Ustaw ławkę lub stopy tak, by sztanga szła nad właściwym punktem; po serii zablokuj hak"]:[]).concat(/chwyt|podchwyt|uchwyt|lina/.test(n)?["Chwyt zmienia akcent: szeroki – zewnętrzna część mięśnia, wąski lub neutralny – środek i więcej pracy łokci, podchwyt – więcej bicepsa"]:[]).concat(q.s),e:q.e,b:q.b,p:q.p,gen:1})});
+const norm=s=>s.toLowerCase().replace(/ł/g,"l").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const SG={c1:["chest","Góra klatki"],c2:["chest","Środek klatki"],c3:["chest","Dół klatki"],b1:["back","Szerokość (najszerszy)"],b2:["back","Grubość (środek)"],b3:["back","Górne plecy (kaptury)"],b4:["back","Dolne plecy"],sf:["shoulders","Bark – przód"],sm:["shoulders","Bark – bok"],sr:["shoulders","Bark – tył"],a1:["arms","Biceps"],a2:["arms","Triceps"],a3:["arms","Przedramię"],l1:["legs","Czworogłowe"],l2:["legs","Dwugłowe"],l3:["legs","Pośladki"],l4:["legs","Łydki"],l5:["legs","Przywodziciele"],k1:["core","Prosty brzucha"],k2:["core","Skośne brzucha"]};
+const SGM={};"bp:c2 ip:c1 pu:c2 pc:c2 sbp:c2 sip:c1 mcp:c2 hcp:c2 hip:c1 dbp:c2 dfl:c2 cf:c2 dip:c3 dbn:c2 dcp:c3 clh:c1 dl:b4 row:b2 pd:b1 pl:b1 or:b2 hrow:b2 mrow:b2 crow:b2 tbr:b2 srow:b2 sar:b1 hpd:b1 chu:b1 hex:b4 shr:b3 pdw:b1 pdn:b1 pdu:b1 pdh:b1 pds:b1 crw:b3 crn:b2 cro:b2 pwu:b1 pwn:b1 ohp:sf lr:sm fp:sr smp:sf dsp:sf msp:sf hsp:sf ar:sf clr:sm fr:sf rdf:sr rfl:sr cu:a1 tr:a2 hcu:a1 bcu:a1 pcu:a1 ccu:a1 icu:a1 fp2:a2 oet:a2 cts:a2 kb:a2 mte:a2 trp:a2 trv:a2 trr:a2 tru:a2 ccb:a1 ccn:a1 wcu:a3 wex:a3 rcu:a3 sq:l1 lp:l1 ht:l3 bs:l1 rd:l2 lc:l2 cr:l4 sms:l1 hsq:l1 gs:l1 lex:l1 slc:l2 hlp:l1 lun:l1 swl:l1 add:l5 abd:l3 sct:l4 shd:l2 sdl:l3 hts:l3 glb:l3 lh:k1 ccr:k1 abm:k1 rtw:k2 wch:k2 cru:k1 jmp:a2 calp:a2 rdte:a2 tpr:a2 hxp:c2 brp:sf lur:sm kls:b3 pyr:b3 mrw:b1 klr:b2 bcl:a1 dcl:a1 cyq:l1 ssq:l1 cph:k2 spq:l1 rnc:l1 pdi:a2 pwd:c2 pdc:c1 pin:c3 parc:c2 ppk:sf hspu:sf bdp:a2 irw:b2 mup:b1 flr:b1 hkr:k1 ttb:k1 lsit:k1 plk:k1 spl:k2 dbg:k1 awr:k1 hhd:k1 pst:l1 bsq:l1 jsq:l1 wlu:l1 rlu:l1 stp:l1 gbr:l3 sgb:l3 nrc:l2 slr:l4 wsit:l1 bjp:l1 spm:b4 gmn:b4 bfp:sr bpa:sr bnc:a1 bnt:a2 bnp:c2 bnr:b2 bnl:b1 bnq:l1 bmw:l3 bnh:l3 blr:sm bno:sf ppr:k2 scr:b2 ccp:c2 sac:a1 sat:a2 crd:sr cpt:l3 cha:l3 cad:l5 ddp:c3 ifl:c1 dpo:b1 csr:b2 rhy:l3 dsu:k1 blh:k1 ksw:l3 tgu:k2 fwk:a3 lmp:sf lmr:b2 msl:k1 tib:l4 wrr:a3".split(" ").forEach(x=>{const[a,b]=x.split(":");SGM[a]=b});E.forEach(e=>e.sg=SGM[e.id]);
+const TDS=`mrw|Ustaw sztangę w landmine, stań bokiem do niej;Pochyl tułów ok. 45°, chwyć koniec sztangi nachwytem;Pociągnij łokieć wysoko do biodra, ściągając łopatkę;Opuść powoli do pełnego wyprostu bez skrętu tułowia|Skręcanie tułowia;Ciągnięcie rękami zamiast łokciem;Zaokrąglone plecy|Mocny bodziec dla najszerszego grzbietu i środka pleców przy mniejszym obciążeniu lędźwi niż wiosłowanie sztangą.|Ból dolnego odcinka pleców (zaokrąglenie), ból łokcia przy zbyt dużym ciężarze.
+cph|Połóż się bokiem, górna stopa na ławce, dolna noga pod ławką;Oprzyj się na przedramieniu i unieś biodra, ciało w jednej linii;Utrzymaj pozycję, zmień stronę (łatwiej: ugnij dolną nogę), wpisuj sekundy|Opadające biodra;Skręcanie tułowia;Zbyt szybkie wydłużanie czasu|Wzmacnia przywodziciele i skośne brzucha, pomaga w profilaktyce przeciążeń pachwin.|Ból pachwiny (zbyt szybka progresja), ból barku przy podporze.
+nrc|Uklęknij, zablokuj stopy (partner lub podpórka), ciało proste od kolan do głowy;Opadaj do przodu jak najwolniej, napinając tył uda;Gdy stracisz kontrolę, złap się rękami i wróć|Zginanie w biodrach;Zbyt szybkie opadanie;Zbyt duży zakres na starcie|Bardzo skuteczne wzmocnienie tyłu uda, wspiera profilaktykę naderwań.|Ból tyłu uda lub kolana przy zbyt dużym zakresie, silne zakwasy – zacznij od 2×3.
+bfp|Zahacz gumę na wysokości twarzy, chwyć końce, odejdź w tył;Pociągnij do twarzy, łokcie wysoko i na boki;Na końcu obróć dłonie na zewnątrz i ściągnij łopatki|Łokcie nisko;Odchylanie tułowia;Zbyt mocna guma i szarpanie|Wzmacnia tylne aktony barków i stożek rotatorów, poprawia postawę.|Rzadko: napięcie karku przy podciąganiu barków.
+bpa|Stań prosto, trzymaj gumę przed sobą na wysokości klatki, ręce wyprostowane;Rozciągnij gumę na boki, ściągając łopatki;Wróć powoli do pozycji wyjścia|Podciąganie barków do uszu;Wyginanie lędźwi;Zbyt szybkie powroty|Proste ćwiczenie na tylne barki i środek pleców, dobre na rozgrzewkę.|Rzadko: dyskomfort barków przy zbyt mocnej gumie.
+pst|Stań na jednej nodze, druga wyprostowana przed sobą (lub trzymaj się podpórki);Siadaj powoli, kolano nad stopą, pięta na ziemi;Zejdź jak najniżej bez zaokrąglenia pleców i wróć (na start siadaj na ławkę)|Pięta odrywa się od podłogi;Kolano ucieka do środka;Opadanie bez kontroli|Siła nóg, równowaga i mobilność bioder i kostek.|Ból kolana (koślawienie), ból bioder przy ograniczonej mobilności – użyj podpórki.
+irw|Ustaw sztangę na wysokości bioder, chwyt nachwytem, ciało proste pod sztangą;Przyciągnij klatkę do sztangi, ściągając łopatki;Opuść powoli do pełnego wyprostu (łatwiej: ugnij kolana)|Opadające biodra;Przyciąganie samymi rękami;Niepełny zakres|Świetna progresja do podciągania, buduje środek pleców i biceps.|Ból łokci przy szarpaniu, ból lędźwi przy opadających biodrach.
+plk|Oprzyj się na przedramionach pod barkami, ciało w jednej linii;Napnij brzuch i pośladki, wpisuj czas w sekundach;Oddychaj spokojnie, patrz w podłogę|Opadające biodra;Wypięty tyłek;Zadarta głowa|Stabilizacja tułowia i ochrona kręgosłupa.|Ból lędźwi (opadające biodra), ból barków przy złej pozycji łokci.
+spl|Połóż się na boku, podpórka na przedramieniu pod barkiem;Unieś biodra, ciało w jednej linii od stóp do głowy;Utrzymaj, potem zmień stronę|Opadające biodra;Skręcony tułów;Barki wciśnięte do uszu|Wzmacnia skośne brzucha i pośladek średni.|Ból barku przy zbyt długim czasie – skracaj serie.
+hhd|Połóż się na plecach, lędźwia dociśnięte do podłogi;Unieś proste nogi i barki kilka cm nad podłogę, ręce wzdłuż uszu;Utrzymaj pozycję, oddychaj (łatwiej: ugnij kolana)|Odrywanie lędźwi od podłogi;Zadarta broda;Wstrzymywanie oddechu|Silny, stabilny brzuch, baza pod L-sit i gimnastykę.|Ból lędźwi, gdy plecy odchodzą od podłogi – ugnij kolana.
+dbg|Połóż się na plecach, ręce w górę, kolana ugięte 90° nad biodrami;Wolno opuszczaj przeciwną rękę i nogę, lędźwia dociśnięte do podłogi;Wróć i zmień stronę|Odrywanie lędźwi;Zbyt szybki ruch;Brak oddechu|Uczy kontroli tułowia, bezpieczne dla początkujących.|Rzadko: ból lędźwi, gdy plecy odchodzą od podłogi.
+awr|Uklęknij, chwyć kółko, ciało lekko zaokrąglone, brzuch napięty;Toczysz kółko do przodu tak daleko, jak utrzymasz proste biodra;Wracaj, napinając brzuch, a nie ciągnąc biodrami|Wyginanie lędźwi;Zbyt duży zakres od razu;Szarpanie|Bardzo mocny bodziec na prosty brzucha i barki.|Ból lędźwi (opadające biodra), ból barku – zacznij od krótkiego zakresu.
+gbr|Połóż się na plecach, stopy przy pośladkach na szerokość bioder;Wypchnij biodra do góry, napinając pośladki;Zatrzymaj sekundę i opuść|Przeprost w lędźwiach;Stopy za daleko;Odpychanie plecami|Prosta aktywacja pośladków, dobra na początek lub rozgrzewkę.|Skurcze dwugłowych ud (stopy za daleko), ból lędźwi (przeprost).
+jmp|Połóż się na ławce, sztanga w wąskim chwycie nad klatką;Opuść ją w stronę czoła i szyi, łokcie wąsko pod kątem ok. 45°;Gdy łokcie osiągną ok. 90°, wyciśnij w górę, prostując triceps|Zbyt duży ciężar;Łokcie szeroko;Opuszczanie bez kontroli|Mocny bodziec dla tricepsa z większym ciężarem niż francuskie.|Ból łokci przy zbyt dużym obciążeniu lub braku rozgrzewki.
+tpr|Połóż się, hantle nad klatką w chwycie neutralnym lub nachwytem;Zegnij łokcie, opuszczając hantle w stronę klatki, łokcie na boki;Wyprostuj ramiona, odpychając hantle|Zbyt duży ciężar;Brak kontroli w dolnej fazie;Łokcie zbyt szeroko|Izoluje triceps i wzmacnia siłę wyciskania.|Ból łokci i barków przy zbyt dużym ciężarze – zacznij lekko.
+bcl|Ustaw wyciąg dolny za sobą, chwyć uchwyt jednorącz;Łokieć trzymaj lekko za tułowiem;Ugnij ramię, ściskając biceps, i powoli opuść|Łokieć ucieka do przodu;Bujanie tułowiem;Za szybkie opuszczanie|Mocne rozciągnięcie bicepsa w dolnej fazie, dobry na długą głowę.|Ból przedniej części barku przy zbyt dużym rozciągnięciu.
+spq|Zakotwicz taśmę z przodu, owiń nią kolana, oprzyj się biodrami;Usiądź pionowo, kolana wysunięte do przodu, plecy proste;Napnij czworogłowe i wstań|Odchylanie tułowia;Unoszenie pięt;Zbyt duży ciężar bez rozgrzewki|Obciąża czworogłowe przy małym obciążeniu kolan, popularne przy rehabilitacji.|Ból kolan przy zbyt dużym obciążeniu – zaczynaj stopniowo.
+ssq|Stań przy podparciu, stopy na szerokość bioder, unieś pięty;Pochylaj tułów do tyłu, a kolana wysuwaj w przód, trzymając prostą linię od kolan do głowy;Zejdź, ile możesz, i wróć|Zginanie w biodrach;Zbyt głęboko na starcie;Brak podparcia|Mocny, izolowany bodziec na czworogłowe.|Ból kolan (duże obciążenie rzepki) – zacznij od małego zakresu.
+pyr|Połóż się na brzuchu na ławce skośnej lub podłodze, weź lekkie hantle;Unieś ręce w kształt litery Y, kciuki do góry;Ściągnij dolną część czworobocznego, opuść powoli|Zbyt duży ciężar;Unoszenie barków do uszu;Przeprost w lędźwiach|Wzmacnia dolne czworoboczne i stabilizację łopatek, korzystne przy pracy przy biurku.|Dyskomfort szyi przy podciąganiu barków.
+ppk|Przyjmij pozycję pike: biodra wysoko, ręce i stopy na podłodze;Opuść głowę między ręce, łokcie lekko na zewnątrz;Wypchnij się do góry|Biodra zbyt nisko;Łokcie szeroko;Skrócony zakres|Dobra progresja do pompek w staniu na rękach, buduje barki.|Ból barku przy zbyt szerokich łokciach.
+parc|Przyjmij pozycję pompki szerokim chwytem;Zegnij jedną rękę i opuszczaj ciało w jej stronę, druga prosta;Wypchnij i zmień stronę|Zbyt płytki ruch;Skręcanie tułowia;Niewyprostowana druga ręka|Progresja do pompek jednorącz, bodziec dla klatki i tricepsa.|Ból łokcia przy nagłym zwiększaniu obciążenia.
+ksw|Stań szeroko, odważnik między stopami, odchyl tułów (zawias biodrowy);Wypchnij biodra do przodu, odważnik leci do wysokości klatki;Pozwól mu opaść i powtórz|Przysiad zamiast zawiasu;Podnoszenie rękami;Zaokrąglone plecy|Moc i wytrzymałość pośladków i tyłu ud, dobre kardio.|Ból lędźwi (zaokrąglenie), dyskomfort dłoni.
+fwk|Chwyć ciężary po bokach, tułów wyprostowany, barki w dół;Idź krokami, napinając brzuch i chwyt;Zatrzymaj się po dystansie lub czasie|Zaokrąglone plecy;Podciągnięte barki;Zbyt krótkie kroki|Siła chwytu, czworoboczne i stabilizacja tułowia.|Rzadko: ból lędźwi przy zbyt dużym ciężarze.
+ppr|Zahacz gumę lub wyciąg z boku na wysokości klatki, stań bokiem;Trzymaj uchwyt przy klatce, wyprostuj ręce, nie pozwól skręcić tułowia;Wróć do klatki|Skręcanie tułowia;Zbyt duży opór;Zadarta głowa|Anty-rotacyjna stabilizacja tułowia i brzucha.|Rzadko: ból lędźwi przy zbyt dużym oporze.
+lmp|Włóż koniec sztangi w landmine, chwyć koniec obiema rękami przy klatce;Wypchnij ukośnie w górę, prostując ramiona;Opuść kontrolowanie|Odchylanie tułowia;Brak napięcia brzucha;Zbyt duży ciężar|Przyjazna dla barków alternatywa wyciskania nad głowę.|Ból lędźwi (przeprost).
+hxp|Połóż się na ławce, hantle ściśnięte do siebie nad klatką, chwyt neutralny;Opuść do klatki, trzymając hantle razem;Wyciśnij w górę, cały czas dociskając je do siebie|Hantle rozchodzą się;Łokcie zbyt szeroko;Brak kontroli|Stałe napięcie klatki dzięki dociskaniu hantli.|Ból barków przy zbyt szerokich łokciach.
+dcl|Stań ze sztangą w chwycie podchwytem;Zamiast uginać, przeciągaj sztangę wzdłuż ciała, łokcie ciągnij do tyłu;Opuszczaj powoli|Bujanie tułowiem;Łokcie do przodu;Zbyt duży ciężar|Mocna praca bicepsa bez dużego zaangażowania barków.|Ból łokci przy zbyt dużym ciężarze.
+kls|Stań ze sztangą lub hantlami, tułów lekko pochylony;Zamiast unosić barki do uszu, ściągaj łopatki w dół i do siebie;Zatrzymaj sekundę, wracaj powoli|Unoszenie barków do uszu;Szarpanie;Zbyt duży ciężar|Wzmacnia środkowe i dolne czworoboczne, poprawia postawę.|Napięcie karku przy podciąganiu barków.
+rnc|Uklęknij, zablokuj stopy;Odchylaj się do tyłu, trzymając proste ciało od kolan do głowy, napinając czworogłowe;Wróć do pionu|Wyginanie lędźwi;Zbyt duży zakres od razu;Szarpanie|Mocne czworogłowe i zdrowie kolan.|Ból kolan przy zbyt dużym odchyleniu – zaczynaj z małym zakresem.
+pdi|Przyjmij pozycję pompki, dłonie pod klatką tworzą romb;Opuść klatkę do dłoni, łokcie blisko tułowia;Wypchnij się do pełnego wyprostu|Łokcie na boki;Opadające biodra;Płytki zakres|Mocniej angażuje triceps niż klasyczne pompki.|Ból nadgarstków lub łokci – zacznij od mniejszej liczby powtórzeń.
+pwd|Dłonie szerzej niż barki, ciało w jednej linii;Opuść klatkę do podłogi, łokcie lekko do tyłu;Wypchnij się i napnij klatkę|Zbyt szeroki chwyt;Opadające biodra;Wysunięta głowa|Większy udział zewnętrznej części klatki.|Ból barków przy zbyt szerokim ustawieniu rąk.
+pdc|Stopy na podwyższeniu, dłonie na podłodze, ciało proste;Opuść klatkę do podłogi, łokcie ok. 45°;Wypchnij się do wyprostu|Opadające biodra;Łokcie szeroko;Zbyt wysokie podwyższenie na starcie|Większy udział górnej klatki i barków.|Ból barków przy zbyt wysokim ustawieniu nóg.
+pin|Dłonie na ławce lub stabilnym podwyższeniu, ciało w jednej linii;Opuść klatkę do krawędzi, łokcie ok. 45°;Wypchnij się do wyprostu (im niżej ręce, tym trudniej)|Opadające biodra;Łokcie szeroko;Niepełny zakres|Łatwiejszy wariant, dobry start do pompek.|Rzadko: dyskomfort nadgarstków.
+hspu|Stań na rękach przy ścianie, napnij brzuch;Opuść głowę kontrolowanie do podłogi lub podkładki;Wypchnij się do wyprostu rąk|Wyginanie lędźwi;Łokcie szeroko;Opadanie bez kontroli|Siła barków i stabilizacja, zwieńczenie progresji pike.|Ból nadgarstków i barków – ćwicz z asekuracją i podkładką.
+bdp|Dłonie na ławce za plecami, nogi wyprostowane lub ugięte;Opuść biodra, zginając łokcie do ok. 90°;Wypchnij się, prostując ramiona|Barki wysunięte do przodu;Zbyt głębokie opuszczanie;Łokcie na boki|Prosta alternatywa na triceps bez sprzętu.|Ból przodu barku przy zbyt głębokim opadaniu.
+mup|Zawis na drążku, chwyt nachwytem, ruch z lekkim rozbujem;Podciągnij się wysoko, klatką do drążka, i przenieś ciało nad drążek;Wyprostuj ramiona w podporze i wróć kontrolowanie|Zbyt wczesna próba bez bazy;Szarpanie;Zbyt niski podciąg|Zaawansowana siła i koordynacja pleców, klatki i tricepsa.|Ból łokci i barków – potrzebna solidna baza podciągania i dipów.
+flr|Zawis na drążku, ściągnij łopatki;Unoś prosty (lub ugięty) tułów i nogi do poziomu;Wracaj powoli kontrolowanie|Szarpanie;Wyginanie lędźwi;Zbyt trudny wariant|Siła najszerszego grzbietu i brzucha, progresja do front lever.|Ból łokci i barków przy zbyt szybkiej progresji.
+hkr|Zawis na drążku, łopatki aktywne;Unieś kolana do klatki, podwijając miednicę;Opuszczaj powoli bez bujania|Bujanie ciałem;Ruch tylko z bioder;Szybkie opuszczanie|Mocny dolny brzuch i chwyt.|Ból lędźwi przy przeproście, zmęczenie przedramion.
+ttb|Zawis na drążku, napnij łopatki;Unieś proste nogi do drążka, podwijając miednicę;Opuść powoli, kontrolując bujanie|Rozbujanie bez kontroli;Zgięte nogi z szarpnięciem;Niepełny zakres|Siła brzucha i chwytu, element kalisteniki.|Ból barków i łokci przy zmęczeniu chwytu.
+lsit|Oprzyj się na poręczach lub podłodze, ramiona proste;Unieś nogi proste przed siebie do poziomu;Utrzymaj pozycję, wpisuj sekundy|Zgięte nogi;Barki podciągnięte do uszu;Wstrzymywanie oddechu|Brzuch, zginacze bioder i triceps, baza gimnastyczna.|Ból nadgarstków i barków – ćwicz na poręczach lub z uniesionymi kolanami.
+bsq|Stopy na szerokość barków, palce lekko na zewnątrz;Usiądź, biodra do tyłu, kolana zgodnie ze stopami;Wstań, napinając pośladki|Kolana do środka;Pięty odrywają się;Zaokrąglone plecy|Podstawa ruchu, rozgrzewka i mobilność.|Ból kolan przy koślawieniu, lędźwi przy zaokrąglonych plecach.
+jsq|Zrób przysiad do pół, ręce przy klatce;Wybij się wybuchowo w górę;Miękko wyląduj na całych stopach i od razu w przysiad|Lądowanie na sztywnych nogach;Kolana do środka;Zbyt szybkie tempo kosztem techniki|Moc nóg i kardio.|Ból kolan i kostek przy twardych lądowaniach.
+wlu|Zrób duży krok do przodu, tułów prosty;Opuść tylne kolano blisko podłogi, przednie nad stopą;Odepchnij się przednią nogą i przejdź do następnego kroku|Zbyt krótki krok;Kolano ucieka do środka;Pochylanie tułowia|Siła nóg i pośladków z równoważeniem.|Ból przedniego kolana przy zbyt krótkim kroku.
+rlu|Stań prosto, cofnij nogę w tył;Opuść tylne kolano blisko podłogi, przednia pięta na ziemi;Odepchnij się przednią nogą do pozycji wyjścia|Opieranie ciężaru na tylnej nodze;Przechylanie tułowia;Kolano do środka|Łagodniejszy dla kolan niż wykrok do przodu.|Ból kolana przy utracie równowagi – użyj podpórki.
+stp|Stań przed podwyższeniem (ławka, skrzynia), cała stopa na nim;Wejdź, prostując nogę, bez odpychania się zza nogi;Zejdź powoli i powtórz|Odpychanie tylną nogą;Zbyt wysokie podwyższenie;Kolano do środka|Funkcjonalna siła nóg i pośladków.|Ból kolana przy zbyt wysokim stopniu.
+sgb|Połóż się na plecach, jedna stopa przy pośladku, druga noga w górze;Wypchnij biodra, napinając pośladek;Zatrzymaj i opuść|Przeprost w lędźwiach;Opadanie biodra;Odpychanie plecami|Pośladki i równowaga miednicy, progresja mostka.|Skurcze tyłu uda (stopa za daleko).
+slr|Stań na brzegu stopnia na jednej nodze, trzymaj się podparcia;Wspinaj się maksymalnie wysoko;Opuść piętę poniżej poziomu stopnia|Skrócony zakres;Odbijanie się;Uginanie kolana|Mocne łydki i stabilne kostki.|Ból ścięgna Achillesa przy gwałtownym starcie z dużą liczbą powtórzeń.
+wsit|Oprzyj plecy o ścianę, zsuń się do kąta ok. 90° w kolanach;Stopy na szerokość bioder, kolana nad stopami;Utrzymaj pozycję, wpisuj sekundy|Kolana wysunięte za stopy;Zbyt płytki kąt;Wstrzymywanie oddechu|Wytrzymałość czworogłowych bez dużego obciążenia stawów.|Ból kolan przy zbyt głębokim kącie lub długim czasie.
+bjp|Stań przed skrzynią, ugnij kolana, ręce za siebie;Wybij się wybuchowo i wyląduj miękko na skrzyni;Zejdź krokiem w dół, nie skacz w dół|Skakanie w dół ze skrzyni;Lądowanie na sztywnych nogach;Zbyt wysoka skrzynia|Moc nóg i koordynacja.|Ból kolan i ścięgna Achillesa przy twardych lądowaniach.
+spm|Połóż się na brzuchu, ręce wyciągnięte przed siebie;Unieś jednocześnie ręce i nogi kilka cm nad podłogę;Zatrzymaj sekundę i opuść|Zadarta głowa;Przeprost w lędźwiach;Szarpanie|Wzmacnia prostowniki grzbietu i pośladki.|Ból lędźwi przy nadmiernym wygięciu.
+gmn|Stań ze sztangą na plecach (lub lekkimi hantlami), kolana lekko ugięte;Wypchnij biodra do tyłu, tułów pochyla się z prostymi plecami;Wróć, napinając pośladki i tył uda|Zaokrąglone plecy;Przysiad zamiast zawiasu;Zbyt duży ciężar|Prostowniki grzbietu i tył uda.|Ból lędźwi przy zaokrągleniu.
+bnc|Stań na gumie, chwyt podchwytem;Ugnij ramiona, łokcie przy tułowiu;Opuść powoli|Bujanie tułowiem;Łokcie do przodu;Za szybkie powroty|Prosty trening bicepsa w każdym miejscu.|Ból łokcia przy zbyt mocnej gumie.
+bnt|Zahacz gumę wysoko, chwyć końce, łokcie przy tułowiu;Prostuj ramiona do pełnego wyprostu;Wracaj powoli|Łokcie odpływają;Pochylanie tułowia;Niepełny wyprost|Izoluje triceps i jest przyjazny dla stawów.|Ból łokci przy zbyt mocnej gumie.
+bnp|Zahacz gumę za plecami, chwyć końce przy klatce;Wyciskaj do przodu do pełnego wyprostu;Wracaj kontrolowanie|Łokcie szeroko;Opadanie barków do przodu;Zbyt szybkie powroty|Klatka i triceps bez sprzętu.|Ból barków przy szerokich łokciach.
+bnr|Zahacz gumę przed sobą, usiądź lub stań z prostymi plecami;Przyciągnij końce do brzucha, ściągając łopatki;Wróć powoli|Zaokrąglone plecy;Podciąganie barków;Szarpanie|Plecy i biceps w domu lub w podróży.|Ból lędźwi przy zaokrągleniu.
+bnl|Zahacz gumę wysoko, uklęknij lub usiądź;Ściągaj końce do klatki, łokcie w dół;Wracaj powoli|Bujanie tułowiem;Podciąganie barków;Zbyt krótki ruch|Zastępuje ściąganie drążka, dobre przy braku wyciągu.|Ból barków przy szarpaniu.
+bnq|Stań na gumie, końce trzymaj na barkach;Usiądź, kolana zgodnie ze stopami;Wstań przeciw oporowi|Kolana do środka;Odchylanie tułowia;Za płytki przysiad|Siła nóg z oporem narastającym w górnej fazie.|Ból kolan przy koślawieniu.
+bmw|Załóż gumę nad kolanami lub kostkami, ugnij lekko kolana;Idź krokami w bok, utrzymując napięcie gumy;Zmień kierunek|Kolana do środka;Zbyt wąskie kroki;Pochylanie tułowia|Aktywacja pośladka średniego i stabilizacja miednicy.|Rzadko: ból biodra przy zbyt mocnej gumie.
+bnh|Plecy oparte na ławce, guma nad biodrami zakotwiczona pod stopami lub w kotwicy;Wypchnij biodra do góry;Zatrzymaj sekundę i opuść|Przeprost w lędźwiach;Zbyt duży opór;Odpychanie plecami|Pośladki bez obciążenia sztangą.|Ból lędźwi przy przeproście.
+blr|Stań na gumie, końce w dłoniach;Unieś ramiona bokiem do wysokości barków;Opuść powoli|Unoszenie barków do uszu;Bujanie tułowiem;Zbyt mocna guma|Boczny akton barków w prostej formie.|Ból barku przy unoszeniu powyżej barków z dużym oporem.
+bno|Stań na gumie, końce przy barkach;Wyciskaj nad głowę do wyprostu;Opuść do barków|Przeprost w lędźwiach;Łokcie szeroko;Zbyt szybkie opuszczanie|Barki i triceps w prostej wersji.|Ból lędźwi (przeprost) i barków.
+scr|Usiądź lub stań przy wyciągu, chwyć uchwyt jedną ręką;Przyciągnij do brzucha, ściągając łopatkę;Wróć do pełnego wyprostu|Skręcanie tułowia;Szarpanie;Podciąganie barku|Wyrównuje siłę stron i pozwala na pełny zakres.|Ból lędźwi przy skręcaniu tułowia.
+ccp|Ustaw wyciągi na wysokości klatki, stań w wykroku;Wyciskaj do przodu do wyprostu;Wracaj powoli|Wygięte lędźwia;Zbyt szeroko łokcie;Za duży ciężar|Stałe napięcie klatki i praca stabilizatorów.|Ból barku przy szerokich łokciach.
+sac|Ustaw wyciąg nisko, chwyć uchwyt jedną ręką;Ugnij ramię bez ruchu łokcia;Opuść powoli|Bujanie;Łokieć do przodu;Za szybko|Stały opór na biceps przez cały zakres.|Ból łokcia przy zbyt dużym ciężarze.
+sat|Ustaw wyciąg wysoko, chwyt jednorącz;Łokieć przy tułowiu, prostuj ramię;Wróć powoli|Łokieć odpływa;Pochylanie tułowia;Niepełny wyprost|Izoluje triceps jedną stroną.|Ból łokcia przy zbyt dużym ciężarze.
+crd|Ustaw wyciągi na wysokości barków, chwyć krzyżowo przeciwne uchwyty;Rozciągnij ramiona na boki, łokcie lekko ugięte;Wracaj powoli|Zbyt duży ciężar;Odchylanie tułowia;Podciąganie barków|Tylne aktony barków i górne plecy.|Napięcie karku przy podciąganiu barków.
+cpt|Stań tyłem do wyciągu dolnego, chwyć linkę między nogami;Zrób zawias biodrowy – odchyl biodra do tyłu;Wyprostuj biodra, napinając pośladki|Przysiad zamiast zawiasu;Zaokrąglone plecy;Przeprost na górze|Pośladki i tył uda przy małym obciążeniu lędźwi.|Ból lędźwi przy zaokrągleniu.
+cha|Zapnij pasek na kostce, trzymaj się podparcia;Odwiedź nogę w bok, bez pochylania tułowia;Wróć powoli|Bujanie tułowiem;Zbyt duży ciężar;Skręcona miednica|Pośladek średni i stabilizacja miednicy.|Rzadko: ból biodra.
+cad|Zapnij pasek na kostce bliższej wyciągowi;Przywiedź nogę przed drugą;Wróć powoli|Skręcony tułów;Za duży ciężar;Szarpanie|Przywodziciele ud, korzystne dla stabilności kolana.|Ból pachwiny przy zbyt dużym ciężarze.
+ddp|Połóż się na ławce skośnej w dół, mocno zablokuj nogi;Opuść hantle do dolnej części klatki;Wyciśnij w górę|Zbyt duży ciężar;Łokcie szeroko;Brak kontroli|Dolna klatka i triceps.|Ból barku przy szerokich łokciach.
+ifl|Ławka skośna ok. 30°, hantle nad klatką, łokcie lekko ugięte;Rozwiedź ramiona w łuku, aż poczujesz rozciągnięcie;Zwiedź hantle nad górną klatką|Zbyt duży ciężar;Zginanie łokci jak w wyciskaniu;Zbyt głębokie rozciągnięcie|Rozciągnięcie i izolacja górnej klatki.|Ból przodu barku przy zbyt głębokim zakresie.
+dpo|Połóż się poprzecznie na ławce, trzymaj hantlę oburącz nad klatką;Opuść za głowę ze stałym lekkim zgięciem łokci;Wróć nad klatkę, napinając najszerszy i klatkę|Zbyt duży ciężar;Wyginanie lędźwi;Zbyt głębokie opuszczanie|Rozciąga klatkę i najszerszy, poprawia mobilność.|Ból barków przy zbyt głębokim zakresie.
+csr|Połóż się brzuchem na skośnej ławce, hantle lub sztanga w dół;Przyciągnij łokcie do boków, ściągając łopatki;Opuść powoli|Odrywanie klatki od ławki;Szarpanie;Podciąganie barków|Plecy bez obciążania lędźwi.|Rzadko: ból łokcia.
+rhy|Połóż się brzuchem na ławce, biodra na krawędzi, nogi w dół, trzymaj się ławki;Unieś nogi do linii ciała, napinając pośladki;Opuść powoli|Bujanie nogami;Przeprost w lędźwiach;Zbyt duży ciężar|Pośladki i prostowniki grzbietu, bezpieczniejsze dla kręgosłupa.|Ból lędźwi przy przeproście.
+dsu|Zablokuj stopy na ławce skośnej, ręce na klatce;Unieś tułów, zaokrąglając plecy;Opuść kontrolowanie|Szarpanie za głowę;Zbyt szybko;Przeciążanie zginaczy bioder|Prosty brzuch z dodatkowym oporem.|Ból lędźwi lub karku przy ciągnięciu głowy.
+blh|Połóż się na ławce, trzymaj się za nią nad głową;Unieś nogi do góry, podwijając miednicę;Opuść powoli bez odrywania lędźwi|Odrywanie lędźwi;Bujanie;Zbyt szybkie opuszczanie|Dolna część brzucha.|Ból lędźwi przy przeproście.
+tgu|Połóż się na plecach z ciężarem w wyprostowanej ręce;Przejdź przez łokieć i dłoń do klęku, potem do stania;Wróć tą samą drogą powoli|Zbyt duży ciężar;Utrata kontroli nad ciężarem;Pomijanie etapów|Stabilizacja całego ciała i mobilność barków.|Ból barku przy zbyt dużym ciężarze – zacznij bez obciążenia.
+lmr|Włóż koniec sztangi w landmine, stań nad nią, pochylony z prostymi plecami;Przyciągnij koniec do brzucha, łokieć wzdłuż ciała;Opuść powoli|Zaokrąglone plecy;Skręcanie;Szarpanie|Plecy z naturalnym łukiem ruchu.|Ból lędźwi przy zaokrągleniu.
+msl|Chwyć piłkę nad głową, stań stabilnie;Uderz nią mocno o ziemię, napinając brzuch;Złap i powtórz|Zaokrąglone plecy;Brak napięcia brzucha;Za ciężka piłka|Moc tułowia i barków, dobre kardio.|Ból lędźwi przy zaokrągleniu.
+tib|Oprzyj plecy o ścianę, stopy kilkadziesiąt cm od niej;Unieś palce stóp maksymalnie w górę;Opuść powoli|Zbyt szybkie powroty;Zgięte kolana;Niepełny zakres|Wzmacnia piszczelowy przedni, profilaktyka przeciążeń goleni.|Dyskomfort goleni przy zbyt dużej liczbie powtórzeń.
+wrr|Chwyć drążek z linką i ciężarem, ręce wyprostowane przed sobą;Nawijaj linkę, obracając nadgarstki;Rozwiń linkę powoli|Zginanie ramion;Zbyt duży ciężar;Szybkie nawijanie|Silne przedramiona i chwyt.|Ból nadgarstków lub łokci przy zbyt dużym ciężarze.
+calp|Połóż się na ławce, sztanga nad klatką;Opuszczaj jak w skull crusher w stronę czoła, a w dolnym punkcie przejdź do wyciskania ku górnej klatce;Wyciśnij w górę, prostując ramiona|Zbyt duży ciężar;Brak kontroli;Zbyt głębokie opuszczanie|Triceps i klatka w jednym ruchu.|Ból barków i łokci przy zbyt dużym ciężarze.
+rdte|Połóż się na ławce, hantle nad klatką;Ugnij łokcie, opuszczając hantle za głowę;Przejdź do wyprostu jak w wyciskaniu|Zbyt duży ciężar;Łokcie szeroko;Brak kontroli|Mocny bodziec na długą głowę tricepsa.|Ból łokci przy zbyt dużym ciężarze.`;TDS.split("\n").forEach(l=>{const[id,a,b,c,d]=l.split("|"),o=E.find(x=>x.id==id);if(o)Object.assign(o,{s:a.split(";"),e:b.split(";"),b:c,p:d,gen:0})});
+const Z={core:'<rect x="21" y="36" width="18" height="13"/>',chest:'<rect x="20" y="24" width="20" height="9"/>',back:'<rect x="19" y="24" width="22" height="22"/>',shoulders:'<circle cx="17" cy="25" r="5"/><circle cx="43" cy="25" r="5"/>',arms:'<rect x="9" y="28" width="6" height="28"/><rect x="45" y="28" width="6" height="28"/>',legs:'<rect x="20" y="50" width="9" height="42"/><rect x="31" y="50" width="9" height="42"/>'};
+const mr=d=>'<path d="'+d+'"/><path transform="translate(80,0) scale(-1,1)" d="'+d+'"/>',pa=d=>'<path d="'+d+'"/>',mm=a=>a.map(mr).join('');
+const P_SF="M23 28 Q28 28 28.5 33 Q27 39 22 40 Q19 36 20 31 Z",P_SM="M17 31 Q12 33 11 41 Q14 45 18 42 Q19 36 17 31 Z",P_A="M12.5 45 Q16 44 18 47 Q18.5 55 16.5 61 Q12.5 62 10.5 59 Q10 51 12.5 45 Z",P_FA="M9 66 Q13 65 15.5 67 Q15 77 13.5 86 Q10 87 8 84 Q7 74 9 66 Z";
+const RG={c1:[mr("M39.5 30.5 Q34 29 27 31.5 Q23.5 33 24.5 36 Q31 37 39.5 36.5 Z")],c2:[mr("M39.5 37.5 Q32 38 25 37 Q23.5 41 27 44 Q33 45 39.5 44.5 Z")],c3:[mr("M39.5 45.5 Q33 46 28 45.5 Q28.5 50.5 34 52 Q38 52.5 39.5 51.5 Z")],
+sf:[mr(P_SF)],sm:[mr(P_SM),mr(P_SM)],sr:[null,mr(P_SF)],a1:[mr(P_A)],a2:[null,mm(["M13.5 44 Q17 44 18.5 48 Q19 56 17 62 Q14 63 12.5 61 Z","M11.5 46 Q13 44.5 13.5 44.5 Q12.5 54 13 61 Q10.5 59 10 54 Z"])],fa:[mr(P_FA),mr(P_FA)],
+k1:['<g>'+[55,63,71,79].map(y=>'<rect x="34.8" y="'+y+'" width="4.4" height="6.8" rx="1.6"/><rect x="40.8" y="'+y+'" width="4.4" height="6.8" rx="1.6"/>').join('')+'</g>'],
+k2:[mm(["M33 54 Q28 58 26.5 68 Q26.5 80 29.5 90 L33.5 90 Q32.5 72 33 54 Z","M24 47 a2.3 1.7 0 1 0 4.6 0 a2.3 1.7 0 1 0 -4.6 0","M25 51.5 a2.3 1.7 0 1 0 4.6 0 a2.3 1.7 0 1 0 -4.6 0"])],
+b1:[null,mr("M25 44 Q22 54 26 66 Q33 70 39.5 62 L39.5 50 Q32 50 25 44 Z")],b2:[null,mm(["M34 36 Q37 34.5 39.5 38 L39.5 52 Q36 50 33 44 Z","M26 36 Q31 33 33.5 38 L32 46 Q28 47 26 42 Z"])],
+b3:[null,pa("M40 23.5 Q34 25 26 28.5 Q29 35 34 41 Q37 38 40 44 Q43 38 46 41 Q51 35 54 28.5 Q46 25 40 23.5 Z")],b4:[null,mr("M36 56 Q34.5 72 35.5 90 L39.5 90 L39.5 56 Z")],
+l1:[mm(["M29 102 Q27 114 28.5 128 Q31 131 33.5 128 Q34.5 114 33 102 Z","M25.5 102 Q22.5 114 24 130 Q26.5 133 28.5 129 Q28 114 29.5 102 Z","M33.5 102 Q36 112 36.5 126 Q38.5 131 36 134 Q33.5 135 32.5 128 Q34 114 33.5 102 Z"])],
+l2:[null,mm(["M25 111 Q23 124 26 136 Q29.5 138 32 135 Q32 122 31 111 Z","M32 111 Q33 124 33 135 Q36.5 138 38.5 134 Q40 122 39 111 Z"])],
+l3:[null,mr("M24.5 94 Q23.5 106 30 110 Q37.5 109.5 39.5 101 L39.5 93 Q32 89 24.5 94 Z")],
+l4:[mr("M27 142 Q25 154 27.5 165 L32 165 Q34 154 33 142 Z"),mm(["M32 140 Q30 152 33.5 162 Q36 160 36 150 Q35.5 143 32 140 Z","M24.5 140 Q22 151 26 161 Q30 160 30.5 150 Q30 143 24.5 140 Z"])],l5:[mr("M35 100 L40 100 L40 124 Q37 118 35 100 Z")]};
+const SEC={c1:"sf a2",c2:"sf a2",c3:"a2 sf",b1:"a1 fa sr b2",b2:"b1 sr a1 b4",b3:"sr b2",b4:"l3 b3 fa",a1:"fa",a2:"sf",a3:"",sf:"a2 c1",sm:"b3",sr:"b2 b3",l1:"l3 k1",l2:"l3 b4",l3:"l2 l1",l4:"",l5:"l3",k1:"k2",k2:"k1"};
+const MO={jmp:{p:["a2"],s:["sf","c2"]},calp:{p:["a2"],s:["sf","c2"]},rdte:{p:["a2"],s:["c2","sf"]},tpr:{p:["a2"],s:["sf"]},hxp:{p:["c2"],s:["a2","sf"]},brp:{p:["sf","sm"],s:["a2","c1"]},lur:{p:["sm","sf"],s:["b2"]},kls:{p:["b3"],s:["b2"]},pyr:{p:["b3"],s:["sr","b2"]},mrw:{p:["b1"],s:["b2","b3","sr","a1"]},klr:{p:["b2","b3"],s:["sr","b1"]},bcl:{p:["a1"],s:["a3"]},dcl:{p:["a1"],s:["a3"]},cyq:{p:["l1"],s:["l3","l5"]},ssq:{p:["l1"],s:[]},cph:{p:["l5"],s:["k1","k2","l3"]},spq:{p:["l1"],s:["l3","k1"]},rnc:{p:["l1"],s:[]},sq:{p:["l1","l3"],s:["l2","b4","k1"]},dl:{p:["b4","l3","l2"],s:["b3","b2","fa","l1"]},bp:{p:["c2","c3"],s:["sf","a2","c1"]},ohp:{p:["sf","sm"],s:["a2","c1","b3","k1"]},ht:{p:["l3"],s:["l2","b4"]},rd:{p:["l2","l3"],s:["b4","fa"]},pl:{p:["b1"],s:["a1","fa","sr","b2"]}};
+const mus=e=>{if(MO[e.id])return MO[e.id];const k=e.sg||{chest:"c2",back:"b2",shoulders:"sf",arms:"a1",legs:"l1",core:"k1"}[e.g];return{p:[k=="a3"?"fa":k],s:(SEC[k]||"").split(" ").filter(Boolean)}};
+const BT="M22 27 Q30 24 37 25 L43 25 Q50 24 58 27 Q64 30 64 38 Q62 52 59 62 Q58 76 58 88 Q57 96 55 100 L25 100 Q23 96 22 88 Q22 76 21 62 Q18 52 16 38 Q16 30 22 27 Z",BU="M17 30 Q9 33 8 46 Q7 56 8 64 L16 64 Q18 54 19 44 Q20 36 20 32 Z",BF="M8 64 Q5 74 5 84 L4 92 Q5 98 9 98 Q13 98 14 92 L16 84 Q17 74 16 64 Z",BTH="M25 99 Q21 114 23 128 Q24 134 26 138 L39 138 Q40 124 40 112 L40 99 Z",BSH="M26 138 Q22 152 25 164 L22 170 Q21 173 26 173 L35 173 Q37 172 36 168 L35 160 Q37 150 36 138 Z";
+const BODY=(o,v)=>'<g transform="translate('+o+',0)" fill="currentColor" fill-opacity=".04" stroke="currentColor" stroke-width="1" stroke-opacity=".6" stroke-linejoin="round"><ellipse cx="40" cy="11" rx="7.5" ry="9.5"/><path d="M35.5 19.5 L35 26 M44.5 19.5 L45 26" fill="none"/><path d="'+BT+'"/>'+[0,1].map(m=>'<g'+(m?' transform="translate(80,0) scale(-1,1)"':'')+'><path d="'+BU+'"/><path d="'+BF+'"/><path d="'+BTH+'"/><path d="'+BSH+'"/></g>').join('')+'<g fill="none" stroke-width=".6" stroke-opacity=".4">'+(v?'<path d="M40 24 L40 100"/><path d="M27 37 Q31 34 35 41 M53 37 Q49 34 45 41"/>':'<path d="M29 26.5 Q35 28.5 39 27.5 M51 26.5 Q45 28.5 41 27.5"/><path d="M40 38 L40 96"/><circle cx="40" cy="83" r=".9"/>')+'<path d="M9 63 Q12.5 66 16.5 63 M71 63 Q67.5 66 63.5 63"/><path d="M26 136 Q30.5 140 36 136 M54 136 Q49.5 140 44 136"/></g></g>';
+function ill(e){const m=mus(e),all=v=>Object.keys(RG).map(k=>RG[k][v]||'').join(''),lay=(v,o)=>'<g transform="translate('+o+',0)"><g fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-opacity=".3" stroke-width=".4">'+all(v)+'</g>'+[[m.s,"#f59e0b"],[m.p,"#ef4444"]].map(([ks,c])=>ks.map(k=>RG[k]&&RG[k][v]?'<g fill="'+c+'" fill-opacity=".9" stroke="#000" stroke-opacity=".35" stroke-width=".4">'+RG[k][v]+'</g>':'').join('')).join('')+'</g>';
+ return'<svg viewBox="0 0 180 182" style="width:100%;max-width:360px;height:auto;float:none;display:block;margin:6px auto"><g font-size="8" fill="currentColor" text-anchor="middle" opacity=".6"><text x="40" y="180">Przód</text><text x="140" y="180">Tył</text></g>'+BODY(0,0)+BODY(100,1)+lay(0,0)+lay(1,100)+'</svg><div class="lg"><span><i style="background:#ef4444"></i>Mięśnie główne</span><span><i style="background:#f59e0b"></i>Pomocnicze</span><span><i style="border:1px solid var(--mu)"></i>Pozostałe</span></div>'}
+let S={goal:"masa",lo:6,hi:8,log:{},ov:{},plans:[],plan:"",bw:[],pf:{},cx:[],notes:{},cardio:[],ph:[],hid:[],nt:{snd:true,vib:true,ntf:false},th:"auto",ms:{},tw:0,cg:{min:0,km:0},prl:[],wk:{},rd:{},xn:{},wo:[],hbd:{},hbl:[],hg:{},rem:[],remd:{},remf:{},wgo:{tr:0,sets:0,cm:0,hb:0},lb:"",cur:"",rm1:{},cy:{on:false,start:"",weeks:8,every:4,fd:[]},rm1p:null,rq:"",pq2:""},tab="home",cur="sq";
+const DEF=JSON.parse(JSON.stringify(S)),SCHEMA=2;
+try{const k=dstr(new Date());if(localStorage.getItem("trening_day")!=k){const r0=localStorage.getItem("trening");if(r0)localStorage.setItem("trening_bak",r0);localStorage.setItem("trening_day",k)}}catch(e){}
+try{const r=localStorage.getItem("trening");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){try{const r=localStorage.getItem("trening_bak");if(r)S=Object.assign(S,JSON.parse(r))}catch(x){}}
+function migrate(d){const o=Object.assign(JSON.parse(JSON.stringify(DEF)),d);
+ ["cy","rm1","log","ov","nt","cg","hg","pf","wgo","ms","notes","xn","rd","wk","remd","remf","hbd"].forEach(k=>{if(typeof o[k]!="object"||o[k]===null||Array.isArray(o[k]))o[k]=JSON.parse(JSON.stringify(DEF[k]))});
+ ["plans","cardio","ph","hid","bw","cx","prl","wo","hbl","rem"].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
+ o.nt=Object.assign({},DEF.nt,o.nt);o.wgo=Object.assign({},DEF.wgo,o.wgo);o.cg=Object.assign({},DEF.cg,o.cg);o.cy=Object.assign({},DEF.cy,o.cy);
+ /* migracje wg wersji schematu: starsze dane są tylko uzupełniane brakującymi polami, nigdy zerowane */
+ o.v=SCHEMA;return o}
+S=migrate(S);cur=S.cur||"sq";
+const save=()=>{try{localStorage.setItem("trening",JSON.stringify(S))}catch(e){}};
+const $=i=>document.getElementById(i),today=()=>dstr(new Date());
+const cfg=id=>{const g=G[S.goal],o=id&&S.ov[id],b=S.goal=="wl"?{lo:S.lo,hi:S.hi,rir:g.rir}:g;return o?{lo:o.lo||b.lo,hi:o.hi||b.hi,rir:[o.r1??b.rir[0],o.r2??b.rir[1]]}:b};
+const ex=id=>E.find(x=>x.id==id);
+function sess(id){return(S.log[id]||[]).map(x=>({d:x.d,dl:x.dl,sets:x.sets.filter(y=>!y.t||y.t=="s")})).filter(x=>x.sets.length)}
+function bad(s,c){const k=s.sets.filter(x=>x.rir!=null);return s.sets.some(x=>x.r<c.lo)||(k.length>0&&k.reduce((a,x)=>a+x.rir,0)/k.length<c.rir[0])}
+function rec(id){
+ const L=sess(id).filter(x=>!x.dl),c=cfg(id),e=ex(id);if(!L.length)return{k:"none",t:"Brak danych",d:"Zapisz pierwszy trening, a podpowiem kolejny krok."};
+ const l=L[L.length-1],kg=Math.max(...l.sets.map(x=>x.kg)),inc=e.u?2.5:5,rd=v=>Math.round(v/2.5)*2.5;
+ if(L.length>1&&bad(l,c)&&bad(L[L.length-2],c))return{k:"down",kg:Math.min(rd(kg*.9),kg-2.5),t:"Zmniejsz ciężar",d:"Dwa ostatnie treningi były za ciężkie (zbyt niskie RIR lub za mało powtórzeń). Zejdź do ok. "+Math.min(rd(kg*.9),kg-2.5)+" kg (−10%), by się zregenerować."};
+ if(bad(l,c))return{k:"hold",kg:kg,t:"Zostań przy "+kg+" kg",d:"Ostatnio było za ciężko (RIR poniżej "+c.rir[0]+" lub mniej niż "+c.lo+" powt.). Powtórz ciężar. Jeśli się powtórzy, aplikacja zaproponuje zmniejszenie."};
+ if(l.sets.some(x=>x.r>=c.hi))return{k:"up",kg:rd(kg+inc),t:"Zwiększ do "+rd(kg+inc)+" kg",d:"Wszystkie serie w zakresie "+c.lo+"–"+c.hi+", RIR utrzymany, a górna granica osiągnięta. Dodaj "+inc+" kg."};
+ return{k:"hold",kg:kg,t:"Zostań przy "+kg+" kg",d:"Dobrze, ale jeszcze nie dobiłeś do "+c.hi+" powt. w żadnej serii. Celuj w górną granicę."};
+}
+const REST={sila:180,masa:120,spr:60,red:75,wl:90},e1=(k,r)=>k*(1+r/30);
+let TE=0,TP=false,TI,TT,TD=false,ED=null,PS=[];
+function tick(){const l=Math.ceil((TE-Date.now())/1000),b=$("tm");b.classList.remove("hide");if(l<=0){clearInterval(TI);b.textContent="⏰ Koniec przerwy! Dotknij, aby wyłączyć alarm";if(!TD){TD=true;alarm()}return}b.textContent="⏱ Przerwa "+Math.floor(l/60)+":"+String(l%60).padStart(2,"0")+" (dotknij, by zamknąć)"}
+function startTimer(s,p){stopAlarm();TE=Date.now()+s*1000;TP=p;TD=false;clearTimeout(TT);TT=setTimeout(tick,s*1000+60);clearInterval(TI);TI=setInterval(tick,300);tick()}
+let AI,AT,AC;
+function stopAlarm(){clearInterval(AI);clearTimeout(AT);try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}}
+function alarm(txt){stopAlarm();const n=S.nt,once=()=>{try{if(n.vib&&navigator.vibrate)navigator.vibrate([400,200,400])}catch(e){}
+  try{if(n.snd){const A=window.AudioContext||window.webkitAudioContext;AC=AC||new A();if(AC.state=="suspended")AC.resume();[0,.3,.6].forEach(t=>{const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.type="square";o.frequency.value=t==.3?1046:880;g.gain.value=.25;o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.2)})}}catch(e){}};
+ once();AI=setInterval(once,1500);AT=setTimeout(stopAlarm,(n.dur||20)*1000);
+ try{if(n.ntf&&window.Notification&&Notification.permission=="granted")new Notification("WeightUp",{body:txt||"Przerwa skończona – czas na kolejną serię",requireInteraction:true})}catch(e){}}
+function dstr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+const tds=()=>new Set(Object.keys(S.log).flatMap(id=>S.log[id].filter(x=>x.sets.length).map(x=>x.d)).concat(S.cardio.map(x=>x.d)));
+const addD=(k,n)=>{const[y,m,d]=k.split("-").map(Number);return dstr(new Date(y,m-1,d+n))};
+function isRest(k){const[y,m,d]=k.split("-").map(Number),w=(new Date(y,m-1,d).getDay()+6)%7;return S.rd[k]===true||(S.rd[k]===undefined&&S.wk[w]=="__rest")}
+function streak(){const T=tds();let n=0,k=today();for(let i=0;i<400;i++){if(T.has(k))n++;else if(!(isRest(k)||i==0))break;k=addD(k,-1)}return n}
+const estTime=p=>{let t=0;p.ids.forEach(id=>{psets(p,id).forEach(x=>{t+=40+(p.ss&&p.ss[id]?0:(x.rest||p.rest||REST[S.goal]))});t+=60});return Math.round(t/60)};
+function wkCard(){const o=[["","—"],["__rest","😴 Odpoczynek"]].concat(S.plans.map(p=>[p.n,p.n]));return'<details class="card"><summary>📆 Harmonogram tygodnia</summary><div class="mu" style="margin:6px 0">Przypisz plan do dnia tygodnia. Na stronie głównej zobaczysz plan na dziś.</div>'+["Poniedziałek","Wtorek","Środa","Czwartek","Piątek","Sobota","Niedziela"].map((n,i)=>'<div class="set"><span>'+n+'</span><select data-wk="'+i+'" style="width:55%">'+o.map(([v,l])=>'<option value="'+esc(v)+'"'+((S.wk[i]||"")==v?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select></div>').join('')+'</details>'}
+function bdCard(){const T=tds(),vol={};Object.keys(S.log).forEach(id=>S.log[id].forEach(x=>{vol[x.d]=(vol[x.d]||0)+x.sets.filter(y=>y.t!="w").reduce((q,y)=>q+y.kg*y.r,0)}));
+ const run=(()=>{const a=[...new Set([...T,...Object.keys(S.rd).filter(k=>S.rd[k])])].sort();let b=0,c=0,p=null;a.forEach(k=>{c=p&&addD(p,1)==k?c+1:1;b=Math.max(b,c);p=k});return b})(),
+ cm=S.cardio.reduce((q,x)=>q+x.min,0),bk=id=>best(id).kg||0,w=S.bw.length?S.bw[S.bw.length-1].kg:0,
+ B=[["🎯","Pierwszy trening","Zapisz pierwszą serię",T.size,1],["🔟","10 treningów","10 dni treningowych",T.size,10],["💯","50 treningów","50 dni treningowych",T.size,50],["🔥","Seria 7 dni","7 dni z rzędu (z dniami odpoczynku)",run,7],["🏆","Pierwszy rekord","Pobij swój rekord",S.prl.length,1],["🦵","Przysiad 100 kg","Seria ze 100 kg",bk("sq"),100],["💪","Wyciskanie 60 kg","Seria z 60 kg",bk("bp"),60],["🏗️","Martwy ciąg 140 kg","Seria ze 140 kg",bk("dl"),140],["📦","5 ton w treningu","Suma kg×powt. w jeden dzień",Math.max(0,...Object.values(vol)),5000],["🏃","100 min kardio","Łącznie 100 minut kardio",cm,100],["📋","Pierwszy plan","Stwórz plan",S.plans.length,1],["📷","Zdjęcie formy","Dodaj zdjęcie",S.ph.length,1],["⚖️","Cel wagowy","Dojdź do wagi docelowej (±0,5 kg)",S.tw&&w&&Math.abs(w-S.tw)<=.5?1:0,1]],n=B.filter(x=>x[3]>=x[4]).length;
+ return'<div class="card"><h2>🏅 Odznaki ('+n+'/'+B.length+')</h2><div class="bd">'+B.map(([i,t,d,v,g])=>'<div class="bg2'+(v>=g?'':' off')+'"><div style="font-size:26px">'+i+'</div><b style="font-size:13px">'+t+'</b><div class="mu" style="font-size:11px">'+d+(v<g&&g>1?' · '+Math.round(v)+'/'+g:'')+'</div></div>').join('')+'</div></div>'}
+const FEEL=["😫","🙁","😐","🙂","💪"];let FL=0;
+function endData(){const d=today(),le=lastEnd(d),ex2=[];let sets=0,vol=0,t0=Infinity;Object.keys(S.log).forEach(id=>{const se=(S.log[id]||[]).find(x=>x.d==d);if(!se)return;const w=se.sets.filter(x=>x.t!="w"&&(le===0||(x.ts||0)>le));w.forEach(x=>{if(x.ts)t0=Math.min(t0,x.ts)});if(w.length){ex2.push([id,w]);sets+=w.length;vol+=w.reduce((q,x)=>q+x.kg*x.r,0)}});return{d,ex2,sets,vol:Math.round(vol),min:t0<Infinity?Math.max(1,Math.round((Date.now()-t0)/60000)):null,prs:S.prl.filter(x=>x.d==d&&(le===0||(x.ts||0)>le||!x.ts)).length}}
+function rEn(){const e=endData();
+ $("t-en").innerHTML='<div class="card"><h2>🏁 Podsumowanie treningu</h2><div class="stats"><span class="stat">⏱ <b>'+(e.min?e.min+' min':'–')+'</b></span><span class="stat">Serie: <b>'+e.sets+'</b></span><span class="stat">Objętość: <b>'+e.vol+' kg</b></span><span class="stat">🏆 <b>'+e.prs+'</b></span></div>'+e.ex2.map(([id,w])=>'<div class="set"><b>'+ex(id).n+'</b><span>'+w.map(x=>x.kg+'×'+x.r).join(", ")+'</span></div>').join('')+'</div><div class="card"><h2>Jak się czułeś?</h2><div class="chips">'+FEEL.map((f,i)=>'<button class="chip'+(FL==i+1?' on':'')+'" data-fl="'+(i+1)+'" style="font-size:20px">'+f+'</button>').join('')+'</div><label>Notatka do treningu</label><textarea id="enn">'+esc(S.notes[e.d]||"")+'</textarea></div><button id="ens">Zapisz i zakończ trening</button><button class="g" id="enb" style="width:100%;margin-top:8px">Wróć do treningu</button>';
+ document.querySelectorAll("[data-fl]").forEach(b=>b.onclick=()=>{FL=+b.dataset.fl;S.notes[e.d]=$("enn").value;rEn()});
+ $("enb").onclick=()=>{if(H.length){tab=H.pop();render()}else go("log")};
+ $("ens").onclick=()=>{stopAlarm();clearInterval(TI);clearTimeout(TT);TE=0;$("tm").classList.add("hide");const t=$("enn").value.trim();if(t)S.notes[e.d]=t;S.wo.push({d:e.d,end:Date.now(),plan:S.plan||"",min:e.min,sets:e.sets,vol:e.vol,prs:e.prs,feel:FL,ex:e.ex2.map(([id,w])=>[id,w.length])});FL=0;save();H.length=0;tab="home";render();scrollTo(0,0);msg("Trening zapisany ✔ – zobaczysz go w kalendarzu")};
+}
+const QT=["Konsekwencja bije motywację.","Nie musisz być idealny, musisz być regularny.","Małe kroki każdego dnia dają duże efekty.","Zacznij od 5 minut – reszta przyjdzie sama.","Porównuj się tylko do siebie sprzed tygodnia.","Odpoczynek też jest częścią treningu.","Lepsza słaba seria niż żadna.","Technika dziś, rekordy jutro.","Każde powtórzenie to głos na osobę, którą chcesz być.","Postęp to suma powtarzanych drobiazgów.","Dyscyplina to robienie tego, co trzeba, także gdy nie masz ochoty.","Zrób dziś jedną rzecz dla przyszłego siebie.","Sen i regeneracja robią połowę roboty.","Dziś jesteś silniejszy niż wczoraj, jeśli się pojawisz.","Jeden zły dzień nie psuje tygodnia, ale rezygnacja – tak."];
+const TPL=["Rozciąganie","Woda 2 l","Spacer 20 min","Mobilność","Białko","Sen przed 23:00","Suplementy","Plan posiłków","Medytacja"];
+const BWX2=0;let HD=null,RDY=[],RT="",RM="";
+const dowOf=k=>{const[y,m,d]=k.split("-").map(Number);return(new Date(y,m-1,d).getDay()+6)%7};
+const hdone=(id,k)=>!!((S.hbd[k]||{}).done||{})[id];
+const hstreak=id=>{let n=0,k=today();for(let i=0;i<400;i++){if(hdone(id,k))n++;else if(i>0)break;k=addD(k,-1)}return n};
+const remDue=(r,k)=>!r.days||!r.days.length||r.days.includes(dowOf(k));
+const remDone=(id,k)=>!!((S.remd[k]||{})[id]);
+const qod=()=>QT[Math.floor(Date.now()/864e5)%QT.length];
+function todoCard(){const k=today(),rs=S.rem.filter(r=>remDue(r,k)&&!remDone(r.id,k)),hb=S.hbl.filter(x=>!hdone(x.id,k));
+ if(!rs.length&&!hb.length)return S.hbl.length||S.rem.length?'<div class="card mu" style="text-align:center">🎉 Wszystko na dziś zrobione!<br>„'+qod()+'”</div>':'';
+ return'<div class="card"><h2>🗒️ Na dziś</h2>'+rs.map(r=>'<div class="set"><label style="margin:0;font-size:15px;color:var(--tx)"><input type="checkbox" data-rd="'+r.id+'" style="width:auto;margin-right:8px">'+(r.tm?'⏰ '+r.tm+' · ':'')+esc(r.t)+'</label></div>').join('')+(hb.length?'<div class="set"><span>✅ Nawyki do zrobienia: <b>'+hb.length+'</b></span><button class="g" data-go="nw">Otwórz</button></div>':'')+'<div class="mu" style="margin-top:6px">„'+qod()+'”</div></div>'}
+function bindTodo(){document.querySelectorAll("[data-rd]").forEach(el=>el.onchange=()=>{const k=today();(S.remd[k]=S.remd[k]||{})[el.dataset.rd]=true;save();rHome()})}
+function remCheck(){const n=new Date(),k=today(),mins=n.getHours()*60+n.getMinutes();S.rem.forEach(r=>{if(!r.tm||!remDue(r,k)||remDone(r.id,k)||S.remf[k+"|"+r.id])return;const[h,m]=r.tm.split(":").map(Number),d=mins-(h*60+m);if(d>=0&&d<=10){S.remf[k+"|"+r.id]=1;save();alarm("🔔 "+r.t);setTimeout(stopAlarm,4000);if(Date.now()>TE){const b=$("tm");b.classList.remove("hide");b.textContent="🔔 Przypomnienie: "+r.t+" (dotknij, aby zamknąć)"}}})}
+function rNw(){const k=HD||today(),tot=S.hbl.length,dn=S.hbl.filter(x=>hdone(x.id,k)).length,pct=tot?Math.round(dn/tot*100):0,wkd=[...Array(7)].map((_,i)=>addD(k,i-6)),wp=tot?Math.round(wkd.reduce((a,d)=>a+S.hbl.filter(x=>hdone(x.id,d)).length,0)/(tot*7)*100):0;
+ $("t-nw").innerHTML='<div class="card hero"><div class="mu">Myśl na dziś</div><div class="big" style="font-size:17px">„'+qod()+'”</div></div>'
+ +'<div class="card"><div class="row" style="align-items:center"><button class="g" data-hd="-1">‹</button><b style="text-align:center;flex:3">'+(k==today()?"Dziś":k)+'</b><button class="g" data-hd="1">›</button></div><div class="stats"><span class="stat">Nawyki: <b>'+dn+'/'+tot+'</b> ('+pct+'%)</span><span class="stat">7 dni: <b>'+wp+'%</b></span></div><div style="height:8px;background:var(--bd);border-radius:4px"><div style="height:8px;width:'+pct+'%;background:var(--ok);border-radius:4px"></div></div></div>'
+ +'<div class="card"><h2>✅ Nawyki</h2>'+(S.hbl.length?S.hbl.map(x=>'<div class="set" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center"><label style="margin:0;font-size:15px;color:var(--tx)"><input type="checkbox" data-hc="'+x.id+'" style="width:auto;margin-right:8px"'+(hdone(x.id,k)?' checked':'')+'>'+esc(x.n)+'</label><button class="g" data-hx="'+x.id+'">✕</button></div><div class="mu">🔥 seria '+hstreak(x.id)+' dni &nbsp; '+wkd.map(d=>hdone(x.id,d)?'●':'○').join(' ')+'</div></div>').join(''):'<div class="mu">Dodaj pierwszy nawyk – dotknij podpowiedzi poniżej.</div>')
+ +'<div class="chips" style="margin-top:8px">'+TPL.filter(t=>!S.hbl.some(x=>x.n==t)).map(t=>'<button class="chip" data-ht="'+esc(t)+'">＋ '+esc(t)+'</button>').join('')+'</div><div class="row" style="margin-top:8px"><input id="hn" placeholder="Własny nawyk"><button id="hna" style="margin:0">Dodaj</button></div></div>'
+ +'<div class="card"><h2>🔔 Notatnik i przypomnienia</h2>'+(S.rem.length?S.rem.map(r=>'<div class="set" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center"><label style="margin:0;font-size:15px;color:var(--tx)"><input type="checkbox" data-rk="'+r.id+'" style="width:auto;margin-right:8px"'+(remDone(r.id,k)?' checked':'')+'>'+(r.tm?'⏰ '+r.tm+' · ':'')+esc(r.t)+'</label><button class="g" data-rx="'+r.id+'">✕</button></div><div class="mu">'+(r.days&&r.days.length?r.days.map(i=>DN[i]).join(", "):"codziennie")+'</div></div>').join(''):'<div class="mu">Zapisz tu rzeczy do zrobienia, np. „kupić białko” albo „rozciąganie po treningu”.</div>')
+ +'<label>Nowa notatka / przypomnienie</label><input id="rt" placeholder="np. kupić białko" value="'+esc(RT)+'"><label>Godzina (opcjonalnie)</label><input id="rtm" type="time" value="'+RM+'"><label>Dni tygodnia (bez zaznaczenia = codziennie)</label><div class="chips">'+DN.map((d,i)=>'<button class="chip'+(RDY.includes(i)?' on':'')+'" data-rdy="'+i+'">'+d+'</button>').join('')+'</div><button id="rta">Dodaj</button><div class="mu" style="margin-top:8px">Przypomnienia z godziną dzwonią i pokazują powiadomienie, gdy aplikacja jest otwarta (ustawienia dźwięku w Ustawieniach → Powiadomienia). Pozostałe zobaczysz na stronie głównej w karcie „Na dziś”.</div></div>';
+ document.querySelectorAll("[data-hd]").forEach(b=>b.onclick=()=>{HD=addD(k,+b.dataset.hd);if(HD>today())HD=today();rNw()});
+ document.querySelectorAll("[data-hc]").forEach(el=>el.onchange=()=>{const h=S.hbd[k]=S.hbd[k]||{};h.done=h.done||{};h.done[el.dataset.hc]=el.checked;save();rNw()});
+ document.querySelectorAll("[data-hx]").forEach(b=>b.onclick=()=>{S.hbl=S.hbl.filter(x=>x.id!=b.dataset.hx);save();rNw()});
+ document.querySelectorAll("[data-ht]").forEach(b=>b.onclick=()=>{S.hbl.push({id:"h"+Date.now(),n:b.dataset.ht});save();rNw()});
+ $("hna").onclick=()=>{const n=$("hn").value.trim();if(!n)return;S.hbl.push({id:"h"+Date.now(),n});save();rNw()};
+ document.querySelectorAll("[data-rk]").forEach(el=>el.onchange=()=>{(S.remd[k]=S.remd[k]||{})[el.dataset.rk]=el.checked;save();rNw()});
+ document.querySelectorAll("[data-rx]").forEach(b=>b.onclick=()=>{S.rem=S.rem.filter(x=>x.id!=b.dataset.rx);save();rNw()});
+ document.querySelectorAll("[data-rdy]").forEach(b=>b.onclick=()=>{RT=$("rt").value;RM=$("rtm").value;const i=+b.dataset.rdy;RDY=RDY.includes(i)?RDY.filter(x=>x!=i):RDY.concat(i);rNw()});
+ $("rta").onclick=()=>{const t=$("rt").value.trim();if(!t){msg("Wpisz treść notatki");return}S.rem.push({id:"r"+Date.now(),t,tm:$("rtm").value,days:RDY.slice().sort()});RT="";RM="";RDY=[];save();rNw()};
+}
+const WI=[["🎯","Co to jest RIR?","<p><b>RIR</b> (Reps In Reserve) to liczba powtórzeń, które jeszcze mógłbyś zrobić w serii, zanim mięsień odmówi posłuszeństwa lub technika się załamie.</p><ul><li><b>RIR 0</b> – nie dałbyś rady zrobić kolejnego powtórzenia (upadek mięśniowy).</li><li><b>RIR 1</b> – został zapas na jedno powtórzenie.</li><li><b>RIR 2–3</b> – serię można było wyraźnie przedłużyć.</li></ul><p>Ocena jest subiektywna. Początkujący zwykle przeszacowują zapas, a z czasem oceniasz go trafniej. Wpisywanie RIR w aplikacji jest opcjonalne.</p>"],
+["📏","Jaki RIR wybrać?","<ul><li><b>Masa mięśniowa:</b> zwykle RIR 1–3, większość serii blisko, ale nie na upadku.</li><li><b>Siła:</b> ciężkie serie przy RIR 1–2 i dłuższe przerwy.</li><li><b>Sprawność i redukcja:</b> RIR 2–3, więcej powtórzeń i mniejsze ryzyko przeciążenia.</li></ul><p>RIR 0 zostaw na pojedyncze, bezpieczne serie (maszyny, izolacje), a nie w ćwiczeniach technicznych jak przysiad czy martwy ciąg.</p>"],
+["📈","Jak działa progresja","<p>Mięśnie adaptują się, gdy stopniowo zwiększasz bodziec: ciężar, powtórzenia lub liczbę serii. Aplikacja sugeruje większy ciężar, gdy w zakresie powtórzeń dobijasz do górnej granicy przy docelowym RIR. Gdy kilka treningów z rzędu jest za ciężko, proponuje zmniejszenie.</p><p>W trakcie treningu kolejne serie bywają słabsze, bo mięśnie się męczą, więc asystent uwzględnia spadek powtórzeń. Sugestie są orientacyjne – decyzja i samopoczucie są po Twojej stronie. Asystenta możesz wyłączyć w Ustawieniach.</p>"],
+["😴","Dlaczego regeneracja jest ważna?","<p>Trening jest bodźcem, a mięśnie rosną i stają się silniejsze <b>w czasie odpoczynku</b>. Bez regeneracji zmęczenie się kumuluje, a wyniki stoją w miejscu lub spadają.</p><ul><li><b>Sen:</b> większość dorosłych potrzebuje 7–9 godzin.</li><li><b>Odżywianie:</b> odpowiednia ilość białka i energii wspiera odbudowę.</li><li><b>Dni wolne:</b> daj tej samej partii ok. 48 godzin przerwy między ciężkimi treningami.</li><li><b>Deload:</b> co kilka tygodni (np. 4–8) zrób lżejszy tydzień z mniejszym ciężarem i liczbą serii.</li></ul>"],
+["⚠️","Zmęczenie czy przetrenowanie?","<p>Sygnały, by zwolnić: długotrwały spadek siły, ciągłe zmęczenie, gorszy sen, spadek motywacji, częstsze drobne urazy. Zrób wtedy dzień wolny lub tydzień deload.</p><p><b>Zakwasy</b> to tępy, rozlany ból mięśni po 1–2 dniach i mijają. Ból <b>ostry, kłujący</b>, w stawie albo długo się utrzymujący to sygnał, by przerwać ćwiczenie, zmienić technikę lub ciężar. Jeśli nie mija, skonsultuj się z lekarzem lub fizjoterapeutą. Treść ma charakter ogólny i nie zastępuje porady medycznej.</p>"],
+["🔥","Rozgrzewka","<p>Kilka minut lekkiego kardio i 2–3 serie rozgrzewkowe z rosnącym ciężarem (np. 50%, 70%, 85% ciężaru roboczego) przygotowują mięśnie i stawy. Oznaczaj je w aplikacji jako rozgrzewkę, by nie wpływały na sugestie i rekordy.</p>"],
+["🏋️","Technika ważniejsza niż ciężar","<p>Kontrolowany ruch w pełnym zakresie daje lepszy bodziec niż szarpany z ciężarem, nad którym nie panujesz. Gdy technika się psuje, zakończ serię – to także punkt odniesienia dla RIR.</p>"]];
+function rWi(){$("t-wi").innerHTML=WI.map(([i,t,h],k)=>'<details class="card"'+(k==0?' open':'')+'><summary>'+i+' '+t+'</summary><div style="margin-top:8px;line-height:1.55">'+h+'</div></details>').join('')}
+
+// ===== kopia zapasowa =====
+let PB=null;
+const backupObj=()=>({app:"WeightUp",format:1,schema:SCHEMA,exported:new Date().toISOString(),data:S});
+function parseBackup(t){const j=JSON.parse(t),d=j&&j.data&&j.app==="WeightUp"?j.data:j;if(!d||typeof d!="object"||!d.log)throw 0;return{d,schema:j.schema||d.v||1,exported:j.exported||""}}
+function summ(d){const days=new Set();Object.keys(d.log||{}).forEach(id=>(d.log[id]||[]).forEach(x=>days.add(x.d)));return days.size+" dni treningowych, "+(d.plans||[]).length+" planów, "+(d.cx||[]).length+" własnych ćwiczeń, "+(d.ph||[]).length+" zdjęć"}
+function applyBackup(d){try{localStorage.setItem("trening_undo",JSON.stringify(S))}catch(e){}S=migrate(d);S.cx.forEach(c=>{if(!ex(c.id))mk(c)});save();applyTheme()}
+function backupNudge(){const T=tds();if(!T.size&&!S.plans.length)return'';const d=S.lb?Math.round((new Date(today())-new Date(S.lb))/864e5):999;if(d<7)return'';return'<div class="card" style="border-color:var(--wa)"><b>💾 Zrób kopię zapasową</b><div class="mu">'+(S.lb?'Ostatnia kopia: '+d+' dni temu.':'Nie zrobiłeś jeszcze kopii do pliku.')+'</div><button class="g" data-go="sx" style="margin-top:6px">Przejdź do kopii</button></div>'}
+// ===== kalkulatory =====
+const num=id=>{const v=nm($(id).value);return isNaN(v)?0:v},lastW=()=>S.bw.length?S.bw[S.bw.length-1].kg:"",inp=(id,l,v)=>'<div><label>'+l+'</label><input id="'+id+'" type="text" inputmode="decimal" value="'+(v||"")+'"></div>';
+function rKl(){$("t-kl").innerHTML=tiles([["tl","🏋️","Talerze","Ciężar na sztandze"],["bm","⚖️","BMI","Wskaźnik masy ciała"],["kc","🔥","Kalorie","Zapotrzebowanie i makro"],["rm","💯","1RM i procenty","Maksimum i tabela"],["bf","📐","Tkanka tłuszczowa","Metoda Navy",1]]);bindGo()}
+function rBm(){$("t-bm").innerHTML='<div class="card"><div class="row">'+inp("bw","Waga (kg)",lastW())+inp("bh","Wzrost (cm)",S.pf.h)+'</div><div id="bo" class="big"></div><div id="bt" class="mu"></div></div><div class="card mu">BMI to wskaźnik orientacyjny. Nie uwzględnia masy mięśniowej, więc u osób wytrenowanych może zawyżać wynik. Nie zastępuje porady lekarza.</div>';
+ const cl=()=>{const w=num("bw"),h=num("bh")/100;if(w>0&&h>0){const b=Math.round(w/(h*h)*10)/10,c=b<18.5?"niedowaga":b<25?"prawidłowa masa ciała":b<30?"nadwaga":"otyłość";$("bo").textContent="BMI "+b;$("bt").textContent=c+" (wg WHO). Zakres wagi 18,5–24,9 BMI dla Twojego wzrostu: "+Math.round(18.5*h*h*10)/10+"–"+Math.round(24.9*h*h*10)/10+" kg."}else{$("bo").textContent="";$("bt").textContent=""}};["bw","bh"].forEach(i=>$(i).oninput=cl);cl()}
+const ACT=[["1.2","Siedzący tryb życia, brak treningów"],["1.375","Lekka: 1–3 treningi tygodniowo"],["1.55","Umiarkowana: 3–5 treningów tygodniowo"],["1.725","Wysoka: 6–7 treningów tygodniowo"],["1.9","Bardzo wysoka: praca fizyczna i treningi"]];
+function rKc(){const gd=S.goal=="red"?"red":S.goal=="masa"?"mas":"utr";
+ $("t-kc").innerHTML='<div class="card"><div class="row">'+inp("kw","Waga (kg)",lastW())+inp("kh","Wzrost (cm)",S.pf.h)+'</div><div class="row">'+inp("kage","Wiek",S.pf.a)+'<div><label>Płeć</label><select id="ksex"><option value="m"'+(S.pf.s!="k"?" selected":"")+'>Mężczyzna</option><option value="k"'+(S.pf.s=="k"?" selected":"")+'>Kobieta</option></select></div></div><label>Aktywność</label><select id="kac">'+ACT.map(([v,l],i)=>'<option value="'+v+'"'+(i==2?' selected':'')+'>'+l+'</option>').join('')+'</select><label>Cel</label><select id="kgl"><option value="red"'+(gd=="red"?" selected":"")+'>Redukcja (−15%)</option><option value="utr"'+(gd=="utr"?" selected":"")+'>Utrzymanie</option><option value="mas"'+(gd=="mas"?" selected":"")+'>Masa (+10%)</option></select><div id="ko" style="margin-top:10px"></div></div><div class="card mu">Wynik jest orientacyjny (wzór Mifflina-St Jeora). Zapotrzebowanie różni się między osobami, więc obserwuj wagę przez 2–3 tygodnie i koryguj. To nie jest porada dietetyczna ani medyczna. W chorobach i w ciąży skonsultuj się ze specjalistą.</div>';
+ const cl=()=>{const w=num("kw"),h=num("kh"),a=num("kage");if(!(w>0&&h>0&&a>0)){$("ko").innerHTML="";return}const m=$("ksex").value=="m",bmr=10*w+6.25*h-5*a+(m?5:-161),tdee=bmr*+$("kac").value,g=$("kgl").value,kc=Math.round(tdee*(g=="red"?.85:g=="mas"?1.1:1)),p=Math.round(w*(g=="red"?2:1.8)),f=Math.round(kc*.25/9),c=Math.max(0,Math.round((kc-p*4-f*9)/4));
+  $("ko").innerHTML='<div class="stats"><span class="stat">BMR: <b>'+Math.round(bmr)+'</b> kcal</span><span class="stat">Utrzymanie: <b>'+Math.round(tdee)+'</b> kcal</span></div><div class="big">Cel: '+kc+' kcal / dzień</div><div class="set"><span>Białko</span><b>'+p+' g</b></div><div class="set"><span>Tłuszcze</span><b>'+f+' g</b></div><div class="set"><span>Węglowodany</span><b>'+c+' g</b></div>'};
+ ["kw","kh","kage","ksex","kac","kgl"].forEach(i=>$(i).oninput=cl);cl()}
+function rRm(){const id=S.rmx||cur,sv=S.rm1,ks=Object.keys(sv).filter(k=>ex(k));
+ $("t-rm").innerHTML='<div class="card"><label>Ćwiczenie</label><select id="rme">'+optg(E,id)+'</select>'+(sv[id]?'<div class="mu" style="margin-top:6px">Zapisane 1RM: <b>'+sv[id].v+' kg</b> ('+sv[id].d+(sv[id].t?', test 1 powt.':', szacunek')+')</div>':'')+'<div class="row">'+inp("rw","Ciężar (kg)")+inp("rr","Powtórzenia (1 = test maksimum)")+'</div><div id="ro" style="margin-top:10px"></div></div>'
+ +'<div class="card"><h2>🏆 Zapisane 1RM</h2>'+(ks.length?ks.map(k=>'<div class="set"><span><b>'+ex(k).n+'</b><br><span class="mu">'+sv[k].d+(sv[k].t?' · test 1 powt.':' · szacunek')+'</span></span><span><b>'+sv[k].v+' kg</b> <button class="g" data-r1x="'+k+'">✕</button></span></div>').join(''):'<div class="mu">Brak zapisanych. Wpisz ciężar i powtórzenia, potem zapisz wynik dla wybranego ćwiczenia.</div>')+'<div class="mu" style="margin-top:6px">Zapisane 1RM pomaga asystentowi podpowiedzieć ciężar startowy, gdy nie masz jeszcze historii tego ćwiczenia.</div></div><div class="card mu">Szacunek wg wzoru Epleya (najdokładniejszy dla 1–10 powtórzeń). Test maksimum (1 powtórzenie) wykonuj z asekuracją i po rozgrzewce.</div>';
+ const cl=()=>{const w=num("rw"),r=num("rr"),has=w>0&&r>=1,m=has?(r==1?w:w*(1+r/30)):(sv[id]?sv[id].v:0);if(!m){$("ro").innerHTML="";return}
+  $("ro").innerHTML='<div class="big">1RM ≈ '+Math.round(m*10)/10+' kg</div>'+(has?'<button id="rsv">💾 Zapisz '+(r==1?'zmierzone 1RM':'szacowane 1RM')+' dla: '+esc(ex(id).n)+'</button>':'')+'<div class="set"><b>%</b><b>kg</b><b>powt. do upadku</b></div>'+[95,90,85,80,75,70,65,60,50].map(p=>'<div class="set"><span>'+p+'%</span><span>'+Math.round(m*p/100/2.5)*2.5+'</span><span>'+Math.max(1,Math.round(30*(100/p-1)))+'</span></div>').join('');
+  if($("rsv"))$("rsv").onclick=()=>{S.rm1[id]={v:Math.round(m*10)/10,d:today(),t:r==1?1:0};save();rRm()}};
+ ["rw","rr"].forEach(i=>$(i).oninput=cl);cl();
+ $("rme").onchange=e=>{S.rmx=e.target.value;rRm()};
+ document.querySelectorAll("[data-r1x]").forEach(b=>b.onclick=()=>{delete S.rm1[b.dataset.r1x];save();rRm()})}
+function rBf(){const L=k=>(S.ms[k]||[]).slice(-1)[0],lv=k=>L(k)?L(k).v:"";
+ $("t-bf").innerHTML='<div class="card"><div class="row"><div><label>Płeć</label><select id="fs"><option value="m"'+(S.pf.s!="k"?" selected":"")+'>Mężczyzna</option><option value="k"'+(S.pf.s=="k"?" selected":"")+'>Kobieta</option></select></div>'+inp("fh","Wzrost (cm)",S.pf.h)+'</div><div class="row">'+inp("fw","Talia (cm, na wysokości pępka)",lv("waist"))+inp("fn","Szyja (cm)",lv("neck"))+'</div><div class="row">'+inp("fb","Biodra (cm, tylko kobiety)",lv("hip"))+inp("fk","Waga (kg, opcjonalnie)",lastW())+'</div><div id="fo" style="margin-top:10px"></div></div><div class="card mu">Metoda Navy to szacunek z obwodów, błąd rzędu 3–4 punktów procentowych. Obwody zapisujesz w Postępie → Obwody ciała (są tam talia, biodra i szyja). Wynik nie zastępuje badań.</div>';
+ const cl=()=>{const m=$("fs").value=="m",h=num("fh"),w=num("fw"),n=num("fn"),b=num("fb"),x=m?w-n:w+b-n;if(!(h>0&&w>0&&n>0&&x>0&&(m||b>0))){$("fo").innerHTML="";return}const bf=Math.round((m?86.01*Math.log10(x)-70.041*Math.log10(h)+36.76:163.205*Math.log10(x)-97.684*Math.log10(h)-78.387)*10)/10,c=m?(bf<6?"zakres minimalny":bf<14?"sportowy":bf<18?"sprawnościowy":bf<25?"przeciętny":"podwyższony"):(bf<14?"zakres minimalny":bf<21?"sportowy":bf<25?"sprawnościowy":bf<32?"przeciętny":"podwyższony"),kg=num("fk");
+  $("fo").innerHTML='<div class="big">≈ '+bf+'% tkanki tłuszczowej</div><div class="mu">Kategoria orientacyjna: '+c+'</div>'+(kg>0?'<div class="set"><span>Masa tłuszczowa</span><b>'+Math.round(kg*bf/10)/10+' kg</b></div><div class="set"><span>Masa beztłuszczowa</span><b>'+Math.round(kg*(100-bf)/10)/10+' kg</b></div>':'')};
+ ["fs","fh","fw","fn","fb","fk"].forEach(i=>$(i).oninput=cl);cl()}
+// ===== progresje kalisteniczne =====
+const PG=[["Pompki",[["pin",12],["pu",12],["pwd",12],["pdi",10],["pdc",10],["parc",8]]],["Podciąganie",[["irw",12],["chu",8],["pl",8],["pwu",6],["mup",3]]],["Barki → stanie na rękach",[["ppk",10],["hspu",5]]],["Triceps → dipy",[["bdp",12],["dip",10]]],["Nogi → pistolet",[["bsq",15],["rlu",12],["bs",10],["pst",5]]],["Tył uda i pośladki",[["gbr",15],["sgb",12],["nrc",6]]],["Brzuch → L-sit",[["dbg",12],["plk",45,"s"],["hhd",30,"s"],["hkr",12],["ttb",8],["lsit",20,"s"]]]];
+const stepDone=(id,t)=>sess(id).some(s=>s.sets.filter(x=>x.r>=t).length>=3);
+function rPg(){$("t-pg").innerHTML='<div class="card mu">Przechodź do trudniejszego wariantu, gdy w jednym treningu wykonasz <b>3 serie</b> z podaną liczbą powtórzeń (lub sekund). Serie zapisujesz jak zwykle w Treningu.</div>'+PG.map(([n,st])=>{const c0=st.findIndex(([id,t])=>!stepDone(id,t));return'<div class="card"><h2>'+n+'</h2>'+st.map(([id,t,u],i)=>{const e=ex(id),bs=Math.max(0,...sess(id).flatMap(s=>s.sets.map(x=>x.r))),ic=(c0<0||i<c0)?'✅':i==c0?'▶':'🔒';return'<div class="set"><span>'+ic+' <b>'+e.n+'</b><br><span class="mu">cel: 3 × '+t+(u?' s':' powt.')+(bs?' · najlepsza seria: '+bs:'')+'</span></span>'+(c0<0||i<=c0?'<button class="g" data-pg="'+id+'">Trenuj</button>':'')+'</div>'}).join('')+(c0<0?'<div class="mu">🏆 Cała ścieżka ukończona!</div>':'')+'</div>'}).join('');
+ document.querySelectorAll("[data-pg]").forEach(b=>b.onclick=()=>{cur=b.dataset.pg;ED=null;go("log")})}
+// ===== timer interwałowy =====
+let IV={w:40,r:20,n:8,p:10,seg:[],i:0,left:0,last:0,run:false,done:false},IVT=0,WL=null;
+const IVP=[["Tabata",20,10,8],["30/30",30,30,10],["40/20",40,20,10],["EMOM 10",60,0,10],["AMRAP 10",600,0,1],["Obwód 45/15",45,15,6]];
+function ivBuild(){const s=[];if(IV.p>0)s.push(["prep",IV.p,0]);for(let i=1;i<=IV.n;i++){s.push(["work",IV.w,i]);if(IV.r>0&&i<IV.n)s.push(["rest",IV.r,i])}return s}
+function ivBeep(f,d){if(S.nt.snd===false)return;try{const A=window.AudioContext||window.webkitAudioContext;AC=AC||new A();if(AC.state=="suspended")AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.type="square";o.frequency.value=f;g.gain.value=.25;o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function ivStart(){if(!IV.seg.length||IV.done){IV.seg=ivBuild();IV.i=0;IV.left=IV.seg[0][1]*1000;IV.done=false}IV.run=true;IV.last=Date.now();clearInterval(IVT);IVT=setInterval(ivTick,200);try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>WL=l).catch(()=>{})}catch(e){}ivBeep(880,.15);ivDraw()}
+function ivPause(){IV.run=false;clearInterval(IVT);try{WL&&WL.release()}catch(e){}ivDraw()}
+function ivReset(){ivPause();IV.seg=[];IV.i=0;IV.done=false;ivDraw()}
+function ivTick(){if(!IV.run)return;const n=Date.now();IV.left-=n-IV.last;IV.last=n;const sec=Math.ceil(IV.left/1000);if(sec<=3&&sec>=1&&IV.bs!==IV.i*100+sec){IV.bs=IV.i*100+sec;ivBeep(660,.08)}
+ if(IV.left<=0){IV.i++;if(IV.i>=IV.seg.length){IV.run=false;IV.done=true;clearInterval(IVT);try{WL&&WL.release()}catch(e){}alarm("Trening interwałowy zakończony");setTimeout(stopAlarm,5000)}else{IV.left+=IV.seg[IV.i][1]*1000;ivBeep(IV.seg[IV.i][0]=="work"?1046:784,.35);try{navigator.vibrate&&navigator.vibrate(IV.seg[IV.i][0]=="work"?[200]:[100,50,100])}catch(e){}}}
+ ivDraw()}
+function ivDraw(){const d=$("ivd");if(!d)return;const sg=IV.seg[IV.i],tot=IV.seg.reduce((a,x)=>a+x[1],0)*1000,spent=IV.seg.slice(0,IV.i).reduce((a,x)=>a+x[1],0)*1000+(sg?sg[1]*1000-IV.left:0),ph=IV.done?"KONIEC 🎉":!sg?"GOTOWY":sg[0]=="prep"?"PRZYGOTUJ SIĘ":sg[0]=="work"?"PRACA 💪":"ODPOCZYNEK 😮‍💨",col=!sg||IV.done?"var(--mu)":sg[0]=="work"?"var(--ok)":sg[0]=="rest"?"var(--wa)":"var(--ac)",l=Math.max(0,Math.ceil(IV.left/1000));
+ d.innerHTML='<div style="text-align:center"><div class="mu">'+ph+'</div><div style="font-size:72px;font-weight:800;color:'+col+';line-height:1.1">'+(sg&&!IV.done?Math.floor(l/60)+":"+String(l%60).padStart(2,"0"):"0:00")+'</div><div class="mu">'+(sg&&sg[2]&&!IV.done?"Runda "+sg[2]+" / "+IV.n:"")+'</div><div style="height:8px;background:var(--bd);border-radius:4px;margin:10px 0"><div style="height:8px;width:'+(tot?Math.min(100,spent/tot*100):0)+'%;background:'+col+';border-radius:4px"></div></div></div>';
+ const b=$("ivs");if(b)b.textContent=IV.run?"⏸ Pauza":IV.seg.length&&!IV.done?"▶ Wznów":"▶ Start"}
+function rIv(){const tot=ivBuild().reduce((a,x)=>a+x[1],0);
+ $("t-iv").innerHTML='<div class="card"><div class="chips">'+IVP.map(([n],i)=>'<button class="chip" data-ivp="'+i+'">'+n+'</button>').join('')+'</div><div class="row">'+inp("ivw","Praca (s)",IV.w)+inp("ivr","Odpoczynek (s)",IV.r)+'</div><div class="row">'+inp("ivn","Rundy",IV.n)+inp("ivp","Przygotowanie (s)",IV.p)+'</div><div class="mu" style="margin-top:6px">Łącznie ok. '+Math.round(tot/6)/10+' min</div></div><div class="card"><div id="ivd"></div><div class="row"><button id="ivs">▶ Start</button><button class="g" id="ivx" style="width:100%;margin:10px 0 0">Reset</button></div></div><div class="card mu">EMOM: co minutę zaczynasz nowy zestaw (praca 60 s, bez przerwy). AMRAP: jak najwięcej rund w czasie (ustaw jedną rundę pracy). Ekran stara się nie gasnąć w trakcie. Dźwięk włączysz w Ustawieniach → Powiadomienia.</div>';
+ document.querySelectorAll("[data-ivp]").forEach(b=>b.onclick=()=>{const[,w,r,n]=IVP[+b.dataset.ivp];ivReset();Object.assign(IV,{w,r,n});rIv()});
+ [["ivw","w"],["ivr","r"],["ivn","n"],["ivp","p"]].forEach(([i,k])=>$(i).onchange=e=>{const v=Math.max(k=="n"?1:0,Math.round(nm(e.target.value))||0);ivReset();IV[k]=v;rIv()});
+ $("ivs").onclick=()=>IV.run?ivPause():ivStart();$("ivx").onclick=ivReset;ivDraw()}
+// ===== cele tygodniowe =====
+function wkGoal(mon){const w=wkStats(mon),g=S.wgo,ds=[0,1,2,3,4,5,6].map(i=>addD(mon,i)).filter(d=>d<=today()),hp=S.hbl.length&&ds.length?Math.round(ds.reduce((a,d)=>a+S.hbl.filter(x=>hdone(x.id,d)).length,0)/(S.hbl.length*ds.length)*100):0,it=[];
+ if(g.tr)it.push(["Treningi",w.tr,g.tr,""]);if(g.sets)it.push(["Serie",w.sets,g.sets,""]);if(g.cm)it.push(["Kardio",w.cm,g.cm," min"]);if(g.hb&&S.hbl.length)it.push(["Nawyki",hp,g.hb,"%"]);return{w,it}}
+function goalStat(){const{it}=wkGoal(mondayOf(today()));return it.length?'<span class="stat">🎯 Cele: <b>'+it.filter(x=>x[1]>=x[2]).length+'/'+it.length+'</b></span>':''}
+function rWg(){const g=S.wgo,m0=mondayOf(today()),{it}=wkGoal(m0),dm=k=>k.slice(8)+"."+k.slice(5,7);
+ $("t-wg").innerHTML='<div class="card"><h2>🎯 Ten tydzień ('+dm(m0)+' – '+dm(addD(m0,6))+')</h2>'+(it.length?it.map(([n,v,t,u])=>'<div style="margin:10px 0"><div>'+(v>=t?'✅ ':'')+n+': <b>'+v+u+'</b> / '+t+u+'</div><div style="height:8px;background:var(--bd);border-radius:4px;margin-top:4px"><div style="height:8px;width:'+Math.min(100,v/t*100)+'%;background:'+(v>=t?'var(--ok)':'var(--ac)')+';border-radius:4px"></div></div></div>').join(''):'<div class="mu">Ustaw cele poniżej, aby zobaczyć postęp.</div>')+'</div>'
+ +'<div class="card"><h2>Moje cele tygodniowe</h2><div class="mu">0 = cel wyłączony</div><div class="row">'+inp("gtr","Treningi",g.tr||"")+inp("gse","Serie",g.sets||"")+'</div><div class="row">'+inp("gcm","Kardio (min)",g.cm||"")+inp("ghb","Nawyki (%)",g.hb||"")+'</div></div>'
+ +'<div class="card"><h2>Poprzednie tygodnie</h2>'+[1,2,3,4,5,6].map(i=>{const mn=addD(m0,-7*i),r=wkGoal(mn);return'<div class="set"><span>'+dm(mn)+'</span><span>'+(r.it.length?r.it.map(([n,v,t])=>(v>=t?'✅':'❌')+' '+n).join(' · '):'<span class="mu">brak celów</span>')+'</span></div>'}).join('')+'<div class="mu" style="margin-top:6px">Oceniane według obecnych celów.</div></div>';
+ [["gtr","tr"],["gse","sets"],["gcm","cm"],["ghb","hb"]].forEach(([i,k])=>$(i).onchange=e=>{let v=Math.max(0,Math.round(nm(e.target.value))||0);if(k=="hb")v=Math.min(100,v);S.wgo[k]=v;save();rWg()})}
+
+const lastEnd=k=>Math.max(0,0,...S.wo.filter(x=>x.d==k).map(x=>x.end||0));
+function active(){if(!todaySets())return false;const le=lastEnd(today());let last=0;Object.keys(S.log).forEach(id=>{const se=(S.log[id]||[]).find(x=>x.d==today());if(se)se.sets.forEach(x=>{if((x.ts||0)>last)last=x.ts})});return last>le}
+function cyWeek(k){const c=S.cy;if(!c||!c.on||!c.start)return null;const df=Math.floor((new Date(mondayOf(k))-new Date(mondayOf(c.start)))/6048e5);if(df<0||df>=c.weeks)return null;const w=df+1;return{w,n:c.weeks,dl:w%c.every==0}}
+const dl=()=>{const x=cyWeek(today());return !!((x&&x.dl)||(S.cy.fd||[]).includes(mondayOf(today())))};
+const dlN=k=>dl()?Math.max(1,Math.round(k*.6)):k;
+function cyStat(){const x=cyWeek(today()),f=(S.cy.fd||[]).includes(mondayOf(today()));if(f||(x&&x.dl))return'<span class="stat">😮‍💨 Deload</span>';return x?'<span class="stat">📆 Tydzień '+x.w+'/'+x.n+'</span>':''}
+function wgBars(m0){const{it}=wkGoal(m0);return'<div class="card"><h2>🎯 Ten tydzień</h2>'+(it.length?it.map(([n,v,t,u])=>'<div style="margin:10px 0"><div>'+(v>=t?'✅ ':'')+n+': <b>'+v+u+'</b> / '+t+u+'</div><div style="height:8px;background:var(--bd);border-radius:4px;margin-top:4px"><div style="height:8px;width:'+Math.min(100,v/t*100)+'%;background:'+(v>=t?'var(--ok)':'var(--ac)')+';border-radius:4px"></div></div></div>').join(''):'<div class="mu">Ustaw cele w zakładce Cele tygodnia.</div>')+'</div>'}
+function rDz(){const k=today(),dow=(new Date().getDay()+6)%7,tp=S.wk[dow],tpl=S.plans.find(p=>p.n==tp),cp=S.plans.find(p=>p.n==S.plan)||tpl,rest=isRest(k),h=S.hbd[k]||{},cds=S.cardio.filter(x=>x.d==k),rs=S.rem.filter(r=>remDue(r,k)),hb=S.hbl;
+ $("t-dz").innerHTML='<div class="card hero" style="text-align:center"><b style="font-size:17px">'+k+'</b><div class="mu">'+(rest?'😴 Dzień odpoczynku':cp?'Plan: '+esc(cp.n):'Brak planu na dziś')+'</div></div>'
+ +(cp?'<div class="card"><h2>🏋️ Ćwiczenia w planie</h2>'+cp.ids.map(id=>'<div class="set"><label style="margin:0;font-size:15px;color:var(--tx);display:flex;gap:8px;align-items:center"><span>'+(wdc(id)>=psets(cp,id).length?'✅':'⬜')+'</span>'+ex(id).n+'</label><button class="g" data-dzg="'+id+'">Idź</button></div>').join('')+'</div>':'')
+ +(rs.length||hb.length?'<div class="card"><h2>✅ Do zrobienia dziś</h2>'+rs.map(r=>'<div class="set"><label style="margin:0;font-size:15px;color:var(--tx)"><input type="checkbox" data-dzr="'+r.id+'" style="width:auto;margin-right:8px"'+(remDone(r.id,k)?' checked':'')+'>'+(r.tm?'⏰ '+r.tm+' · ':'')+esc(r.t)+'</label></div>').join('')+hb.map(x=>'<div class="set"><label style="margin:0;font-size:15px;color:var(--tx)"><input type="checkbox" data-dzh="'+x.id+'" style="width:auto;margin-right:8px"'+(hdone(x.id,k)?' checked':'')+'>'+esc(x.n)+'</label></div>').join('')+'</div>':'')
+ +wgBars(mondayOf(k))
+ +'<div class="card"><h2>🏃 Kardio dziś</h2>'+(cds.length?cds.map(x=>'<div class="set"><span>'+CT[x.t][1]+' '+CT[x.t][0]+'</span><span>'+x.min+' min</span></div>').join(''):'<div class="mu">Brak wpisów.</div>')+'<button class="g" id="dzk" style="width:100%;margin-top:8px">Dodaj kardio</button></div>'
+ +'<button class="g" id="dzr" style="width:100%">'+(rest?'Cofnij dzień odpoczynku':'😴 Oznacz dziś jako odpoczynek')+'</button>';
+ document.querySelectorAll("[data-dzg]").forEach(b=>b.onclick=()=>{cur=b.dataset.dzg;if(!S.plan&&cp)S.plan=cp.n;go("log")});
+ document.querySelectorAll("[data-dzr]").forEach(el=>el.onchange=()=>{(S.remd[k]=S.remd[k]||{})[el.dataset.dzr]=el.checked;save()});
+ document.querySelectorAll("[data-dzh]").forEach(el=>el.onchange=()=>{h.done=h.done||{};h.done[el.dataset.dzh]=el.checked;S.hbd[k]=h;save()});
+ $("dzk").onclick=()=>go("kd");$("dzr").onclick=()=>{S.rd[k]=!isRest(k);save();rDz()}}
+function rCy(){const c=S.cy,m0=mondayOf(today()),cw=cyWeek(today()),fd=(c.fd||[]).includes(m0);
+ $("t-cy").innerHTML='<div class="card"><h2>📆 Cykl treningowy</h2><div class="mu">Kilka tygodni z automatycznym tygodniem deload: ciężar około −10%, mniej serii (ok. 60%) i większy zapas (RIR +1). Po nim wracasz do normalnych ciężarów (asystent nie liczy tygodni deload do progresji).</div><div class="set"><span>Cykl włączony</span><button class="g" id="cyo">'+(c.on?"Wł.":"Wył.")+'</button></div><div class="row"><div><label>Początek</label><input id="cys" type="date" value="'+(c.start||m0)+'"></div>'+inp("cyw","Liczba tygodni",c.weeks)+inp("cye","Deload co (tyg.)",c.every)+'</div><button class="g" id="cyn" style="width:100%;margin-top:10px">▶ Zacznij cykl od tego tygodnia</button></div>'
+ +'<div class="card"><h2>'+(cw?'Tydzień '+cw.w+' z '+cw.n+(cw.dl?' · 😮‍💨 deload':''):'Poza cyklem')+'</h2><div class="chips" style="flex-wrap:wrap">'+Array.from({length:c.weeks},(_,i)=>{const w=i+1;return'<span class="chip'+(cw&&cw.w==w?' on':'')+'" style="display:inline-block">'+w+(w%c.every==0?' 😮‍💨':'')+'</span>'}).join('')+'</div><button class="g" id="cyd" style="width:100%;margin-top:10px">'+(fd?'Cofnij deload w tym tygodniu':'😮‍💨 Zrób deload w tym tygodniu')+'</button></div>';
+ $("cyo").onclick=()=>{c.on=!c.on;if(c.on&&!c.start)c.start=m0;save();rCy()};
+ $("cys").onchange=e=>{if(e.target.value){c.start=mondayOf(e.target.value);save();rCy()}};
+ $("cyw").onchange=e=>{c.weeks=Math.max(2,Math.min(24,Math.round(nm(e.target.value))||8));save();rCy()};
+ $("cye").onchange=e=>{c.every=Math.max(2,Math.min(12,Math.round(nm(e.target.value))||4));save();rCy()};
+ $("cyn").onclick=()=>{c.start=m0;c.on=true;save();rCy()};
+ $("cyd").onclick=()=>{c.fd=c.fd||[];c.fd=c.fd.includes(m0)?c.fd.filter(x=>x!=m0):c.fd.concat(m0);save();rCy()}}
+function rHs(){const id=S.hx||cur,e=ex(id),L=(S.log[id]||[]).slice().sort((a,b)=>a.d<b.d?1:-1);
+ $("t-hs").innerHTML='<div class="card"><h2>'+e.n+'</h2><div class="mu">Zmiany w polach zapisują się od razu.</div></div>'+(L.length?L.map(s=>'<div class="card"><h2>'+s.d+'</h2>'+s.sets.map((x,i)=>'<div class="row" style="margin-bottom:6px;align-items:end"><div><label>kg</label><input type="text" inputmode="decimal" data-h="kg|'+s.d+'|'+i+'" value="'+x.kg+'"></div><div><label>powt.</label><input type="text" inputmode="numeric" data-h="r|'+s.d+'|'+i+'" value="'+x.r+'"></div><div><label>RIR</label><input type="text" inputmode="numeric" data-h="rir|'+s.d+'|'+i+'" value="'+(x.rir??"")+'"></div><button class="g" style="flex:0 0 44px" data-h="x|'+s.d+'|'+i+'">✕</button></div>'+(x.t?'<div class="mu" style="margin:-2px 0 6px">'+({w:"rozgrzewka",d:"drop set",s:"superseria"}[x.t]||"")+'</div>':'')).join('')+'</div>').join(''):'<div class="card mu">Brak zapisanych treningów tego ćwiczenia.</div>');
+ document.querySelectorAll("[data-h]").forEach(el=>{const[a,d,i]=el.dataset.h.split("|"),se=(S.log[id]||[]).find(x=>x.d==d);if(!se)return;
+  if(a=="x")el.onclick=()=>{se.sets.splice(+i,1);if(!se.sets.length)S.log[id]=S.log[id].filter(x=>x!==se);save();rHs()};
+  else el.onchange=()=>{if(a=="rir"&&el.value.trim()===""){se.sets[+i].rir=null;save();return}const v=nm(el.value);if(isNaN(v)||v<0)return;se.sets[+i][a]=(a=="rir"||a=="r")?Math.round(v):v;save()}})}
+let EXA=false,EXT;
+function setLock(){if(S.bl!==false&&!window.__lk){try{history.pushState({a:1},"");window.__lk=1}catch(e){}}}
+window.addEventListener("popstate",()=>{if(S.bl===false)return;const pu=()=>{try{history.pushState({a:1},"")}catch(e){}};
+ if(H.length){tab=H.pop();render();scrollTo(0,0);pu();return}
+ if(tab!="home"){tab="home";render();pu();return}
+ if(EXA){EXA=false;clearTimeout(EXT);try{history.back()}catch(e){}return}
+ EXA=true;EXT=setTimeout(()=>EXA=false,2000);msg("Naciśnij Wstecz jeszcze raz, aby wyjść");pu()});
+function rOg(){const o=[["as","🤖 Asystent (sugestie ciężaru i powtórzeń)"],["rr","🎯 Pytaj o RIR"],["bl","↩️ Blokada przycisku Wstecz"]];
+ $("t-og").innerHTML='<div class="card"><h2>Zachowanie aplikacji</h2>'+o.map(([k,l])=>'<div class="set"><span>'+l+'</span><button class="g" data-og="'+k+'">'+(S[k]===false?"Wył.":"Wł.")+'</button></div>').join('')+'<div class="mu" style="margin-top:8px">Asystent wyłączony: w treningu zobaczysz tylko zakres z planu, bez sugestii ciężaru. RIR możesz zawsze pominąć w treningu, a tu możesz ukryć pole całkiem. Blokada Wstecz: przycisk cofnij na telefonie cofa w aplikacji, a na stronie głównej wymaga dwukrotnego naciśnięcia (zachowanie zależy od przeglądarki).</div></div>';
+ document.querySelectorAll("[data-og]").forEach(b=>b.onclick=()=>{const k=b.dataset.og;S[k]=S[k]===false;save();setLock();rOg()})}
+const todaySets=()=>Object.keys(S.log).reduce((q,id)=>q+wdc(id),0);
+const mondayOf=k=>{const[y,m,d]=k.split("-").map(Number);return addD(k,-((new Date(y,m-1,d).getDay()+6)%7))};
+function wkStats(mon){let tr=0,sets=0,vol=0,cm=0,steps=0,sd=0,prs=0;[0,1,2,3,4,5,6].map(i=>addD(mon,i)).forEach(k=>{let t=false;Object.keys(S.log).forEach(id=>{const se=S.log[id].find(x=>x.d==k);if(se){const w=se.sets.filter(x=>x.t!="w");if(w.length){t=true;sets+=w.length;vol+=w.reduce((q,x)=>q+x.kg*x.r,0)}}});if(t)tr++;cm+=S.cardio.filter(x=>x.d==k).reduce((q,x)=>q+x.min,0);const h=S.hbd[k];if(h&&h.steps){steps+=h.steps;sd++}prs+=S.prl.filter(x=>x.d==k).length});return{mon,tr,sets,vol:Math.round(vol),cm,steps:sd?Math.round(steps/sd):0,prs}}
+function weeksCard(y,m){const first=y+"-"+String(m+1).padStart(2,"0")+"-01",last=dstr(new Date(y,m+1,0)),W=[],c0=mondayOf(today());let mon=mondayOf(first);while(mon<=last){W.push(wkStats(mon));mon=addD(mon,7)}const mx=Math.max(1,...W.map(w=>w.vol)),dm=k=>k.slice(8)+"."+k.slice(5,7);
+ return'<div class="card"><h2>📊 Tygodnie – '+MN[m]+'</h2>'+W.map(w=>'<div class="set" style="display:block'+(w.mon==c0?';background:var(--bg);border-radius:8px;padding:8px':'')+'"><b>'+dm(w.mon)+' – '+dm(addD(w.mon,6))+(w.mon==c0?' (ten tydzień)':'')+((cyWeek(w.mon)||{}).dl?' · 😮‍💨 deload':'')+'</b><div style="height:8px;background:var(--bd);border-radius:4px;margin:6px 0"><div style="height:8px;width:'+(w.vol/mx*100)+'%;background:var(--ac);border-radius:4px"></div></div><span class="mu">'+w.tr+' treningów · '+w.sets+' serii · '+w.vol+' kg'+(w.cm?' · kardio '+w.cm+' min':'')+(w.steps?' · kroki Ø '+w.steps:'')+(w.prs?' · 🏆 '+w.prs:'')+'</span></div>').join('')+'<div class="mu" style="margin-top:6px">Pasek = objętość tygodnia (kg × powtórzenia).</div></div>'}
+const applyTheme=()=>{const t=S.th||"auto";if(t=="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",t)};
+function rTh(){$("t-th").innerHTML='<div class="card"><h2>Motyw</h2><div class="chips" style="flex-wrap:wrap">'+[["auto","Automatyczny"],["light","Jasny"],["dark","Ciemny"],["black","Ultra ciemny"]].map(([k,v])=>'<button class="chip'+((S.th||"auto")==k?' on':'')+'" data-th2="'+k+'">'+v+'</button>').join('')+'</div><div class="mu" style="margin-top:8px">Ultra ciemny używa czystej czerni (oszczędza baterię na ekranach OLED).</div></div>';document.querySelectorAll("[data-th2]").forEach(b=>b.onclick=()=>{S.th=b.dataset.th2;save();applyTheme();render()})}
+const wdc=id=>((S.log[id]||[]).find(x=>x.d==today())||{sets:[]}).sets.filter(y=>!y.t||y.t=="s").length;
+const SK={bp:.5,sq:.6,dl:.75,ohp:.3,row:.4,pd:.45,lp:1,ht:.6,cu:.15,tr:.25,pu:0};
+const BWX=new Set("pu pdi pwd pdc pin parc ppk hspu bdp irw mup flr hkr ttb lsit plk spl dbg awr hhd pst bsq jsq wlu rlu stp gbr sgb nrc slr wsit bjp spm ssq cph rnc pyr bpa pl chu pwu pwn cru lh".split(" "));
+function startKg(e){if(BWX.has(e.id))return 0;const q1=(S.rm1||{})[e.id];if(q1){const c=cfg(e.id),r=Math.round((c.lo+c.hi)/2)+c.rir[0];return Math.max(2.5,Math.round(q1.v/(1+r/30)/2.5)*2.5)}const w=S.bw.length?S.bw[S.bw.length-1].kg:0;if(!w)return 0;let f=SK[e.id];if(f===undefined)f=e.u?.22:.45;if(!f)return 0;if(S.pf.s=="k")f*=.65;if(S.pf.a>50)f*=.85;return Math.max(2.5,Math.round(w*f*.6/2.5)*2.5)}
+function recFeed(){return S.prl.length?'<div class="card"><h2>🆕 Ostatnie rekordy</h2>'+S.prl.slice(-8).reverse().map(x=>'<div class="set"><span><b>'+(ex(x.id)?ex(x.id).n:"")+'</b><br><span class="mu">'+x.d+'</span></span><b>'+x.kg+' kg × '+x.r+'</b></div>').join('')+'</div>':''}
+const MS={waist:"Talia",chest:"Klatka",hip:"Biodra",arm:"Ramię",thigh:"Udo",calf:"Łydka",neck:"Szyja"};
+function mCard(){const k=S.mk||"waist",l=(S.ms[k]||[]).slice(-30);
+ setTimeout(()=>{$("mk").onchange=e=>{S.mk=e.target.value;save();render()};$("ma").onclick=()=>{const v=nm($("mv").value);if(!(v>5&&v<300)){msg("Wpisz obwód w cm");return}const a=S.ms[k]=(S.ms[k]||[]).filter(x=>x.d!=today());a.push({d:today(),v});save();render()}},0);
+ return'<div class="card"><h2>📏 Obwody ciała</h2><select id="mk">'+Object.entries(MS).map(([q,v])=>'<option value="'+q+'"'+(q==k?' selected':'')+'>'+v+'</option>').join('')+'</select><div class="row" style="margin-top:8px"><input id="mv" type="text" inputmode="decimal" placeholder="'+(l.length?l[l.length-1].v:"cm")+'"><button id="ma" style="margin:0">Dodaj (cm)</button></div>'+chart(l.map(x=>({x:x.d,y:x.v})))+'</div>'}
+function msg(t){const b=$("tm");clearInterval(TI);b.classList.remove("hide");b.textContent=t;setTimeout(()=>b.classList.add("hide"),2500)}
+function best(id){let b={v:0};sess(id).forEach(s=>s.sets.forEach(x=>{const v=e1(x.kg,x.r);if(v>b.v)b={v:v,kg:x.kg,r:x.r}}));b.v=Math.round(b.v*2)/2;return b}
+function chart(p,u){if(p.length<2)return'<div class="mu">Dodaj co najmniej 2 pomiary, by zobaczyć wykres.</div>';const ys=p.map(a=>a.y).concat(u?[u]:[]),a=Math.min(...ys),b=Math.max(...ys),h=(b-a)||1,W=300,V=110,X=i=>30+i*(W-40)/(p.length-1),Y=y=>V-20-(y-a)/h*(V-40);return'<svg viewBox="0 0 '+W+' '+V+'" style="width:100%;height:auto;float:none;margin:6px 0"><g fill="var(--mu)" font-size="9"><text x="0" y="'+(Y(b)+3)+'">'+b+'</text><text x="0" y="'+(Y(a)+3)+'">'+a+'</text><text x="30" y="'+(V-4)+'">'+p[0].x.slice(5)+'</text><text x="'+(W-40)+'" y="'+(V-4)+'">'+p[p.length-1].x.slice(5)+'</text></g><polyline fill="none" stroke="var(--ac)" stroke-width="2" points="'+p.map((q,i)=>X(i)+","+Y(q.y)).join(" ")+'"/>'+(u?'<line x1="30" x2="'+(W-10)+'" y1="'+Y(u)+'" y2="'+Y(u)+'" stroke="var(--ok)" stroke-dasharray="4 3"/><text x="'+(W-60)+'" y="'+(Y(u)-3)+'" font-size="9" fill="var(--ok)">cel '+u+'</text>':'')+p.map((q,i)=>'<circle cx="'+X(i)+'" cy="'+Y(q.y)+'" r="3" fill="var(--ac)"/>').join("")+'</svg>'}
+function bwCard(){const l=S.bw.slice(-30),d=l.length>1?Math.round((l[l.length-1].kg-l[0].kg)*10)/10:0;
+ setTimeout(()=>{$("bwt").onchange=e=>{S.tw=nm(e.target.value)||0;save();render()};$("bwa").onclick=()=>{const v=parseFloat($("bwk").value);if(!(v>20&&v<400)){msg("Wpisz wagę ciała");return}S.bw=S.bw.filter(x=>x.d!=today());S.bw.push({d:today(),kg:v});save();render()}},0);
+ return'<div class="card"><h2>⚖️ Waga ciała</h2><div class="row"><input id="bwk" type="number" inputmode="decimal" step="0.1" placeholder="'+(l.length?l[l.length-1].kg:"kg")+'"><button id="bwa" style="margin:0">Dodaj</button></div><label>Cel wagowy (kg)</label><input id="bwt" type="text" inputmode="decimal" value="'+(S.tw||"")+'">'+chart(l.map(x=>({x:x.d,y:x.kg})),S.tw||0)+(l.length>1?'<div class="mu">Zmiana w pokazanym okresie: '+(d>0?"+":"")+d+' kg</div>':"")+'</div>'}
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const alts=e=>{const a=E.filter(x=>x.g==e.g&&x.id!=e.id),k=(e.id.charCodeAt(0)+e.id.length)%Math.max(1,a.length);return a.slice(k).concat(a.slice(0,k)).slice(0,4)};
+function volCard(){const lim=new Date();lim.setDate(lim.getDate()-6);const L=dstr(lim),v={};
+ Object.keys(S.log).forEach(id=>{const e=ex(id);if(e)S.log[id].forEach(x=>{if(x.d>=L)v[e.g]=(v[e.g]||0)+x.sets.filter(y=>y.t!="w").length})});
+ const[a,b]=S.goal=="sila"?[6,12]:S.goal=="masa"?[10,20]:[8,16];
+ return'<div class="card"><h2>📊 Objętość (7 dni)</h2>'+Object.keys(GN).map(g=>{const n=v[g]||0,t=n<a?["za mało","var(--wa)"]:n<=b?["optimum","var(--ok)"]:["dużo","var(--er)"];return'<div class="set"><span>'+GN[g]+'</span><span><b>'+n+'</b> serii <span style="color:'+t[1]+'">'+t[0]+'</span></span></div>'}).join('')+'<div class="mu" style="margin-top:6px">Cel: '+a+'–'+b+' serii tygodniowo na partię (bez rozgrzewek).</div></div>'}
+function phCard(){setTimeout(()=>{
+ $("pf").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);S.ph.push({d:today(),cap:$("pc").value.trim(),img:c.toDataURL("image/jpeg",.7)});try{localStorage.setItem("trening",JSON.stringify(S))}catch(x){S.ph.pop();msg("Brak miejsca na zdjęcie");return}PS=[];S.po=true;render()};im.src=r.result};r.readAsDataURL(f)};
+ $("gl").ontoggle=()=>{S.po=$("gl").open};
+ document.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{const i=+b.dataset.th;PS=PS.includes(i)?PS.filter(x=>x!=i):PS.concat(i).slice(-2);S.po=true;render()});
+ document.querySelectorAll("[data-pd]").forEach(b=>b.onclick=()=>{S.ph.splice(+b.dataset.pd,1);PS=[];save();render()})},0);
+ const c=PS.filter(i=>S.ph[i]).sort((a,b)=>S.ph[a].d<S.ph[b].d?-1:1),dd=c.length==2?Math.round((new Date(S.ph[c[1]].d)-new Date(S.ph[c[0]].d))/864e5):0;
+ return'<details id="gl" class="card"'+(S.po?' open':'')+'><summary>📷 Galeria formy ('+S.ph.length+')</summary><label>Podpis nowego zdjęcia</label><input id="pc" placeholder="np. Zdjęcie z formy"><div class="gal" style="margin-top:8px">'+S.ph.map((x,i)=>'<div class="th'+(PS.includes(i)?' on':'')+'" data-th="'+i+'"><img src="'+x.img+'" alt="'+esc(x.cap)+'"><span>'+esc(x.cap||"Zdjęcie")+'<br>'+x.d+'</span></div>').join('')+'<label class="add">＋<input id="pf" type="file" accept="image/*" hidden></label></div>'+(S.ph.length?'<div class="mu">Dotknij zdjęcia, aby je powiększyć. Wybierz dwa, aby porównać.</div>':'')+(c.length?'<div class="cmp">'+c.map(i=>'<div><img src="'+S.ph[i].img+'"><div class="mu">'+esc(S.ph[i].cap||"Zdjęcie")+' · '+S.ph[i].d+'</div><button class="g" data-pd="'+i+'">Usuń</button></div>').join('')+'</div>'+(dd?'<div class="mu" style="text-align:center;margin-top:6px">Różnica: '+dd+' dni</div>':''):'')+'</details>'}
+function spark(id){const v=sess(id).map(s=>Math.max(...s.sets.map(x=>e1(x.kg,x.r))));if(v.length<2)return"";const a=Math.min(...v),h=(Math.max(...v)-a)||1;return'<svg viewBox="0 0 200 40" style="width:100%;height:50px;float:none;margin:8px 0"><polyline fill="none" stroke="var(--ac)" stroke-width="2" points="'+v.map((y,i)=>(i*200/(v.length-1)).toFixed(1)+","+(36-(y-a)/h*32).toFixed(1)).join(" ")+'"/></svg>'}
+const optg=(l,sel)=>Object.keys(GN).map(g=>{const a=l.filter(e=>e.g==g);return a.length?'<optgroup label="'+GN[g]+'">'+a.map(e=>'<option value="'+e.id+'"'+(e.id==sel?' selected':'')+'>'+e.n+'</option>').join('')+'</optgroup>':''}).join('');
+const AS=()=>S.as!==false;
+function nextSet(id,r,c,n,done){const t=sess(id).find(x=>x.d==today()),rd=v=>Math.round(v/2.5)*2.5,rT=c.rir[0],ri="RIR "+(c.rir[0]==c.rir[1]?c.rir[0]:c.rir[0]+"–"+c.rir[1]),rg=(a,b)=>a==b?a:a+"–"+b;
+ if(!t||!t.sets.length){let k=r.kg||startKg(ex(id));const sk=!r.kg&&k;if(dl()&&k)k=Math.max(2.5,Math.round(k*.9/2.5)*2.5);return{kg:k,r:c.hi,t:k?(sk?"~":"")+k+" kg × "+c.lo+"–"+c.hi+" powt., "+ri:"Rozgrzewka, potem seria "+c.lo+"–"+c.hi+" powt., "+ri,w:k?(dl()?"Tydzień deload: ciężar −10%. ":"")+(sk?"Wartość orientacyjna (z zapisanego 1RM lub profilu: waga, płeć, wiek). ":"")+"Rozgrzewka: "+[[.5,8],[.7,5],[.85,2]].map(a=>Math.round(k*a[0]/2.5)*2.5+" kg × "+a[1]).join(", "):""}}
+ const s=t.sets[t.sets.length-1];
+ if(done>=n)return{kg:s.kg,r:s.r,t:"✅ Zaplanowane serie ("+n+") zrobione. Przejdź do następnego ćwiczenia."};
+ if(!s.kg&&BWX.has(id)){const q=Math.max(1,s.r+(s.rir==null?rT:s.rir)-(s.rir!=null&&s.rir<=1?2:1)-rT);return{kg:0,r:q,t:"Masa ciała × "+q+" powt. (lub sekund)",w:"Po poprzedniej serii spodziewany spadek powtórzeń. Trudniejszy wariant lub dodatkowe obciążenie wprowadź, gdy dobijasz do górnej granicy zakresu."}}
+ const r0=s.rir==null?rT:s.rir,F=s.r+r0,F2=Math.max(1,F-(r0<=1?2:1)),e=s.kg*(1+F2/30),rp=Math.round(F2-rT);
+ if(rp>=c.lo){const lo2=Math.max(c.lo,rp-1);return{kg:s.kg,r:rp,t:s.kg+" kg × "+rg(lo2,rp)+" powt., "+ri,w:"Po poprzedniej serii mięśnie są zmęczone, więc spodziewany spadek to ok. "+(F-F2)+" powt."}}
+ let w=s.kg-2.5;while(w>2.5&&30*(e/w-1)-rT<c.lo)w-=2.5;const q=Math.max(c.lo,Math.min(c.hi,Math.floor(30*(e/w-1)-rT)));
+ return{kg:w,r:q,t:w+" kg × "+q+" powt., "+ri,w:"Przy tym samym ciężarze zabrakłoby powtórzeń po zmęczeniu poprzednią serią, więc sugeruję "+rd(s.kg-w)+" kg mniej."}}
+const badge=r=>'<span class="badge '+r.k+'">'+r.t+'</span>';
+const TN={home:"WeightUp",kd:"Kardio",rk:"Rekordy",nf:"Powiadomienia",hs:"Historia ćwiczenia",dz:"Dziś",cy:"Cykl treningowy",kl:"Kalkulatory",bm:"BMI",kc:"Zapotrzebowanie kaloryczne",rm:"1RM i procenty",bf:"Tkanka tłuszczowa",iv:"Timer interwałowy",wg:"Cele tygodnia",pg:"Progresje kalisteniczne",nw:"Nawyki i notatnik",wi:"Wiedza",og:"Zachowanie",en:"Podsumowanie treningu",th:"Motyw",log:"Trening",ex:"Ćwiczenia",pr:"Postęp",pl:"Plany",pe:"Edytor planu",cal:"Kalendarz",cx:"Własne ćwiczenie",tl:"Kalkulator talerzy",st:"Ustawienia",sg:"Cel treningowy",sp:"Profil",sx:"Kopia danych"},H=[];
+Object.keys(TN).forEach(t=>{const d=document.createElement("section");d.id="t-"+t;d.className="hide";document.querySelector("main").appendChild(d)});
+const mk=o=>{const q=GEN[o.g];E.push({id:o.id,n:o.n,en:"",g:o.g,sg:o.sg,u:o.u,m:o.m||GN[o.g],s:q.s,e:q.e,b:q.b,p:q.p,gen:1})};
+S.cx.forEach(mk);
+function go(t){if(t==tab)return;H.push(tab);tab=t;render();scrollTo(0,0)}
+function render(){
+ const c=cfg();$("hm").style.visibility=tab=="home"?"hidden":"visible";$("ttl").textContent=TN[tab];$("bk").style.visibility=H.length?"visible":"hidden";
+ Object.keys(TN).forEach(t=>$("t-"+t).classList.toggle("hide",t!=tab));
+ 
+ ({dz:rDz,cy:rCy,kl:rKl,bm:rBm,kc:rKc,rm:rRm,bf:rBf,iv:rIv,wg:rWg,pg:rPg,nw:rNw,wi:rWi,og:rOg,en:rEn,hs:rHs,th:rTh,kd:rKd,rk:rRk,nf:rNf,home:rHome,log:rLog,ex:rEx,pr:rPr,pl:rPl,pe:rPe,cal:rCal,cx:rCx,tl:rTl,st:rSt,sg:rSg,sp:rSp,sx:rSx})[tab]();
+}
+const rm1card=()=>{const p=S.rm1p;if(!p||p.id!=cur)return'';return'<div class="card" style="border-color:var(--ac)"><b>🏆 Nowy rekord!</b><div class="mu">Szacowane 1RM ('+p.v+' kg) jest wyższe niż zapisane ('+(p.ov||'brak')+' kg). Zaktualizować zapisane 1RM dla tego ćwiczenia?</div><div class="row" style="margin-top:8px"><button id="rmu" style="margin:0">Zaktualizuj</button><button class="g" id="rmn" style="margin:0">Nie teraz</button></div></div>'};
+function rLog(){
+ const pl=S.plans.find(p=>p.n==S.plan),base=pl&&pl.ids.length?E.filter(x=>pl.ids.includes(x.id)):E,q=pl?"":norm(S.q||""),f=base.filter(x=>!q||norm(x.n+" "+x.en).includes(q)),list=f.length?f:base;
+ if(!list.some(x=>x.id==cur))cur=list[0].id;if(S.cur!==cur){S.cur=cur;save()}
+ const ta=(S.log[cur]||[]).find(x=>x.d==today()),es=ED!=null&&ta&&ta.sets[ED]||null,r=rec(cur),L=sess(cur),c=cfgp(cur,pl,ta?ta.sets.filter(y=>!y.t||y.t=="s").length:0),o=S.ov[cur]||{},t=L.find(x=>x.d==today()),last=L.filter(x=>x.d!=today()).pop(),n=dlN(pl?psets(pl,cur).length:3),dn=t?t.sets.length:0,ns=nextSet(cur,r,c,n,dn);
+ $("t-log").innerHTML=rm1card()+'<div class="card">'+(pl?'':'<input id="qs" placeholder="🔍 Szukaj ćwiczenia (PL / EN)" value="'+(S.q||"")+'">')
+ +(S.plans.length?'<label>Plan</label><select id="pls"><option value="">Wszystkie ćwiczenia</option>'+S.plans.map(p=>'<option'+(p.n==S.plan?' selected':'')+'>'+p.n+'</option>').join('')+'</select>':'')
+ +'<label>Ćwiczenie</label><select id="sel">'+optg(list,cur)+'</select>'+(pl?'<div class="chips">'+pl.ids.map(id=>'<button class="chip'+(id==cur?' on':'')+'" data-pe="'+id+'">'+(wdc(id)>=dlN(psets(pl,id).length)?'✅ ':'')+ex(id).n+'</button>').join('')+'</div>':'')+'</div>'
+ +(dl()?'<div class="card" style="border-color:var(--wa)">😮‍💨 <b>Tydzień deload</b><div class="mu">Lżejszy tydzień: ciężar około −10%, mniej serii i większy zapas powtórzeń (RIR +1). Po nim wrócisz do normalnych ciężarów.</div></div>':'')+'<div class="card hero"><div class="mu">'+(AS()?"Sugestia na następną serię":"Plan serii")+' · '+Math.min(dn+1,Math.max(n,dn))+' z '+n+'</div><div class="dots">'+Array.from({length:Math.max(n,dn)},(_,i)=>'<i class="'+(i<dn?'on':'')+'"></i>').join('')+'</div><div class="big">'+(AS()?ns.t:"Zakres "+c.lo+"–"+c.hi+" powt."+(S.rr===false?"":", RIR "+c.rir[0]+(c.rir[1]!=c.rir[0]?"–"+c.rir[1]:"")))+'</div>'+(AS()&&ns.w?'<div class="mu">'+ns.w+'</div>':'')+'</div>'
+ +(ta&&ta.sets.some(x=>x.pn)?'<div class="card warn"><b>Zgłosiłeś ból</b><div class="mu">Zmniejsz ciężar lub przerwij ćwiczenie. Zamienniki: '+alts(ex(cur)).map(x=>x.n).join(", ")+'. Jeśli ból się utrzymuje, skonsultuj się z lekarzem lub fizjoterapeutą.</div></div>':'')+'<div class="card"><h2>Zapisz serię</h2>'+(last?'<div class="mu">Ostatnio: '+last.sets.map(x=>x.kg+"×"+x.r+(x.rir==null?"":" (RIR "+x.rir+")")).join(", ")+'</div>':"")
+ +'<div class="row"><div><label>Ciężar (kg)</label><input id="kg" type="number" inputmode="decimal" step="2.5" value="'+(es?es.kg:"")+'" placeholder="'+(AS()?(ns.kg??""):"")+'"></div><div><label>Powtórzenia</label><input id="rp" type="number" inputmode="numeric" value="'+(es?es.r:"")+'" placeholder="'+(AS()?(ns.r??""):"")+'"></div>'+(S.rr===false?'':'<div><label>RIR (opc.)</label><input id="ri" type="number" inputmode="numeric" min="0" max="5" value="'+(es&&es.rir!=null?es.rir:"")+'" placeholder="'+c.rir[0]+'"></div>')+'</div><div class="row"><div><label>Typ serii</label><select id="st">'+[["","Robocza"],["w","Rozgrzewka"],["d","Drop set"],["s","Superseria"]].map(([v,l])=>'<option value="'+v+'"'+((es&&es.t||"")==v?" selected":"")+'>'+l+'</option>').join("")+'</select></div><div><label>Ból w serii</label><select id="pn">'+[["","Nie"],["1","❗ Tak"]].map(([v,l])=>'<option value="'+v+'"'+((es&&es.pn||"")==v?" selected":"")+'>'+l+'</option>').join("")+'</select></div></div>'+(AS()?'<button class="g" id="us" style="margin-top:8px;width:100%">Wpisz sugestię</button>':'')+'<button id="add">'+(es?'Zapisz zmiany':'Zapisz serię')+'</button>'+(es?'<button class="g" id="ca" style="width:100%;margin-top:8px">Anuluj edycję</button>':'')+'</div>'
+ +(pl?'':'<div class="card"><h2>⏱ Przerwa</h2><div class="chips">'+[[0,"Auto"],[30,"0:30"],[60,"1:00"],[90,"1:30"],[120,"2:00"],[180,"3:00"],[240,"4:00"],[300,"5:00"]].map(([v,l])=>'<button class="chip'+((S.rest||0)==v?' on':'')+'" data-rs="'+v+'">'+l+'</button>').join('')+'</div><div class="row"><button class="g" id="ts" style="width:100%">▶ Start teraz</button><button class="g" id="ta" style="width:100%">Auto-start: '+(S.auto===false?'wył.':'wł.')+'</button></div></div>')+'<div class="card"><h2>Dziś</h2>'+(ta?ta.sets.map((x,i)=>'<div class="set"><span>Seria '+(i+1)+': <b>'+x.kg+' kg × '+x.r+'</b>'+(x.rir==null?'':', RIR '+x.rir)+(x.t=="w"?" · rozgrzewka":x.t=="d"?" · drop set":x.t=="s"?" · superseria":"")+(x.pn?" ❗":"")+'</span><span style="display:flex;gap:6px"><button class="g" data-ed="'+i+'">✎</button><button class="g" data-del="'+i+'">✕</button></span></div>').join(""):'<div class="mu">Brak zapisanych serii.</div>')+'<button class="g" id="hsb" style="width:100%;margin-top:10px">📜 Historia i edycja ćwiczenia</button></div><details class="card"><summary>📝 Notatka do ćwiczenia'+(S.xn[cur]?' ✔':'')+'</summary><textarea id="xn" placeholder="np. ustawienie siedziska, szerokość chwytu">'+esc(S.xn[cur]||"")+'</textarea></details>'+(active()?'<button id="fin" style="width:100%;margin-top:4px">🏁 Zakończ trening</button>':'')
+ ;
+ if($("qs"))$("qs").onchange=e=>{S.q=e.target.value;save();render()};
+ document.querySelectorAll("[data-rs]").forEach(b=>b.onclick=()=>{S.rest=+b.dataset.rs||0;save();render()});
+ if($("ts"))$("ts").onclick=()=>startTimer(S.rest||REST[S.goal],false);if($("ta"))$("ta").onclick=()=>{S.auto=S.auto===false;save();render()};
+ if($("us"))$("us").onclick=()=>{$("kg").value=ns.kg??"";$("rp").value=ns.r??""};
+ $("sel").onchange=e=>{cur=e.target.value;ED=null;render()};
+ document.querySelectorAll("[data-pe]").forEach(b=>b.onclick=()=>{cur=b.dataset.pe;ED=null;render()});
+ document.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>{ED=+b.dataset.ed;render();scrollTo(0,0)});
+ if($("ca"))$("ca").onclick=()=>{ED=null;render()};
+ if($("rmu"))$("rmu").onclick=()=>{S.rm1[cur]={v:S.rm1p.v,d:today(),t:0};S.rm1p=null;save();render()};
+ if($("rmn"))$("rmn").onclick=()=>{S.rm1p=null;render()};
+ {const a=document.querySelector("#t-log .chips .chip.on");if(a&&a.scrollIntoView)a.scrollIntoView({block:"nearest",inline:"center"})}
+ $("hsb").onclick=()=>{S.hx=cur;go("hs")};if($("fin"))$("fin").onclick=()=>go("en");$("xn").onchange=e=>{S.xn[cur]=e.target.value;save()};
+ if($("pls"))$("pls").onchange=e=>{S.plan=e.target.value;save();render()};
+ $("add").onclick=()=>{const kg=parseFloat($("kg").value),r=parseInt($("rp").value),ri=parseInt($("ri")?$("ri").value:"");
+  if(isNaN(kg)||isNaN(r)||r<1||ri<0){msg("Wpisz ciężar i powtórzenia");return}
+  if(es){Object.assign(es,{kg,r,rir:isNaN(ri)?null:ri,t:$("st").value,pn:$("pn").value});ED=null;save();render();return}
+  const pb=best(cur).v,stv=$("st").value;S.log[cur]=S.log[cur]||[];let s=S.log[cur].find(x=>x.d==today());if(!s){s={d:today(),sets:[],dl:dl()?1:0};S.log[cur].push(s)}
+  s.sets.push({kg,r,rir:isNaN(ri)?null:ri,t:stv,pn:$("pn").value,ts:Date.now()});save();const pr=pb>0&&!stv&&e1(kg,r)>pb;if(pr){S.prl.push({d:today(),id:cur,kg,r});const nv=Math.round(e1(kg,r)*10)/10,ov=(S.rm1[cur]||{}).v||0;if(nv>ov)S.rm1p={id:cur,v:nv,ov}}let nx=null,tm=true;
+  if(pl&&!stv){const ids=pl.ids,i=ids.indexOf(cur),np=id=>dlN(psets(pl,id).length);
+   if(pl.ss&&pl.ss[cur]&&i<ids.length-1){nx=ids[i+1];tm=false}
+   else if(i>0&&pl.ss&&pl.ss[ids[i-1]]&&wdc(ids[i-1])<np(ids[i-1]))nx=ids[i-1];
+   if(!nx&&dn+1>=n)nx=ids.slice(i+1).concat(ids.slice(0,i)).find(id=>wdc(id)<np(id))||null}
+  if(tm&&(pl||S.auto!==false))startTimer(pl?((psets(pl,cur)[dn]||{}).rest||pl.rest||REST[S.goal]):(S.rest||REST[S.goal]),false);
+  if(nx)cur=nx;save();render()};
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const s=S.log[cur].find(x=>x.d==today());s.sets.splice(+b.dataset.del,1);if(!s.sets.length)S.log[cur]=S.log[cur].filter(x=>x!==s);save();render()});
+}
+function det(e){const a=E.filter(x=>x.g==e.g&&x.id!=e.id),k=(e.id.charCodeAt(0)+e.id.length)%Math.max(1,a.length),alt=a.slice(k).concat(a.slice(0,k)).slice(0,4);
+ return ill(e)+(S.xn[e.id]?'<div class="card" style="margin:6px 0"><div class="tag">Twoja notatka</div>'+esc(S.xn[e.id])+'</div>':'')+(e.gen?'<div class="mu">Opis ogólny dla tej grupy mięśni.</div>':'')+'<div class="tag">Jak wykonać</div><ol style="padding-left:20px;margin:4px 0 8px">'+e.s.map(x=>"<li>"+x+"</li>").join("")+'</ol><div class="tag">Częste błędy</div><ul>'+e.e.map(x=>"<li>"+x+"</li>").join("")+'</ul><div class="tag">Korzyści</div><p style="margin:4px 0 8px">'+e.b+'</p><div class="card warn" style="margin:0"><div class="tag" style="color:var(--er)">Ryzyko bólu przy złej technice</div>'+e.p+'</div><div class="tag" style="margin-top:8px">Zamienniki</div><p style="margin:4px 0">'+alt.map(x=>x.n).join(", ")+'</p>'}
+function rEx(){
+ $("t-ex").innerHTML='<div class="row" style="margin-bottom:8px"><button class="g" id="cxb">＋ Własne ćwiczenie</button><button class="g" id="pgb">🪜 Progresje</button></div><input id="es" placeholder="🔍 Szukaj (PL / EN)" value="'+(S.eq||"")+'"><div class="chips">'+[["","Wszystkie"]].concat(Object.entries(GN)).map(([k,v])=>'<button class="chip'+((S.gf||"")==k?' on':'')+'" data-gf="'+k+'">'+v+'</button>').join("")+'</div>'+(S.gf?'<div class="chips">'+[["","Wszystkie"]].concat(Object.entries(SG).filter(([k,v])=>v[0]==S.gf).map(([k,v])=>[k,v[1]])).map(([k,v])=>'<button class="chip'+((S.sf||"")==k?' on':'')+'" data-sf="'+k+'">'+v+'</button>').join("")+'</div>':'')+'<div id="el"></div>';
+ $("es").oninput=e=>{S.eq=e.target.value;exList()};$("cxb").onclick=()=>go("cx");$("pgb").onclick=()=>go("pg");
+ document.querySelectorAll("[data-gf]").forEach(b=>b.onclick=()=>{S.gf=b.dataset.gf;S.sf="";rEx()});
+ document.querySelectorAll("[data-sf]").forEach(b=>b.onclick=()=>{S.sf=b.dataset.sf;rEx()});
+ exList();
+}
+function exList(){const q=norm(S.eq||""),l=E.filter(e=>(!S.gf||e.g==S.gf)&&(!S.sf||e.sg==S.sf)&&(!q||norm(e.n+" "+e.en).includes(q)));
+ $("el").innerHTML=l.length?l.map(e=>'<div class="card"><h2>'+e.n+'</h2><div class="mu">'+e.en+' · '+GN[e.g]+(e.sg?' – '+SG[e.sg][1]:'')+'</div><div class="mu">'+e.m+'</div><div style="clear:both"></div><button class="g" data-o="'+e.id+'">Pokaż opis</button><div id="o-'+e.id+'" class="hide" style="margin-top:10px">'+det(e)+'</div></div>').join(""):'<div class="card mu">Brak wyników.</div>';
+ document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>$("o-"+b.dataset.o).classList.toggle("hide"));
+}
+function rPr(){
+ const k0=E.filter(e=>sess(e.id).length),dn=AS()?k0.filter(e=>rec(e.id).k=="down").length:0,pq=norm(S.pq2||""),k=pq?k0.filter(e=>norm(e.n+" "+e.en).includes(pq)):k0;
+ $("t-pr").innerHTML=bwCard()+mCard()+volCard()+phCard()+'<div class="card"><input id="pqs" placeholder="🔍 Szukaj ćwiczenia (PL / EN)" value="'+esc(S.pq2||"")+'"></div>'+(dn>1?'<div class="card warn"><b>Rozważ tydzień deload</b><div class="mu">'+dn+' ćwiczenia wymagają zmniejszenia ciężaru. Zrób lżejszy tydzień: ok. 60% ciężaru i połowa serii.</div></div>':'')
+ +(k.length?k.map(e=>{const r=rec(e.id),l=sess(e.id).slice(-1)[0],b=best(e.id);return'<div class="card"><h2>'+e.n+'</h2>'+(AS()?'<div class="mu">Sugestia na następny trening</div>'+badge(r)+'<p class="mu" style="margin:8px 0 0">'+r.d+'</p>':'')+'<div class="mu" style="margin-top:8px">Progres siły (szac. 1RM, kg)</div>'+chart(sess(e.id).map(s=>({x:s.d,y:Math.round(Math.max(...s.sets.map(x=>e1(x.kg,x.r))))})))+'<div class="mu">🏆 Rekord: '+b.kg+' kg × '+b.r+' (szac. 1RM '+b.v+' kg)<br>Ostatni trening ('+l.d+'): '+l.sets.map(x=>x.kg+"×"+x.r).join(", ")+'</div></div>'}).join(""):(k0.length?'<div class="card mu">Brak wyników dla tej frazy.</div>':'<div class="card mu">Zapisz pierwszy trening, a zobaczysz tu zalecenia na następny tydzień, rekordy i wykresy.</div>'));
+ $("pqs").oninput=e=>{S.pq2=e.target.value;rPr()}
+}
+const STARTERS=[["Upper",["bp","row","ohp","pd","cu","tr"]],["Lower",["sq","rd","lp","ht","lc","cr"]],["Push",["bp","ip","ohp","lr","tr","pc"]],["Pull",["pl","row","pd","fp","cu","hcu"]],["Legs",["sq","lp","rd","lc","ht","cr"]],["FBW",["sq","bp","row","ohp","rd","cu"]]];
+const fmt=v=>v?Math.floor(v/60)+":"+String(v%60).padStart(2,"0"):"auto";
+const bindGo=()=>document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+const COL=["#3b82f6","#8b5cf6","#ec4899","#f59e0b","#10b981","#ef4444","#06b6d4","#eab308","#64748b"];
+const tiles=a=>'<div class="grid">'+a.map(([t,i,n,d,w],k)=>'<button class="tile'+(w?' wide':'')+'" style="--c:'+COL[k%COL.length]+'" data-go="'+t+'"><em class="ic">'+i+'</em><b>'+n+'</b><small>'+d+'</small></button>').join('')+'</div>';
+const LOGO='<svg viewBox="0 0 140 80" style="width:150px;height:auto;float:none;display:block;margin:0 auto 6px"><rect x="22" y="58" width="96" height="8" rx="3" fill="#94a3b8"/><rect x="34" y="66" width="6" height="12" fill="#94a3b8"/><rect x="100" y="66" width="6" height="12" fill="#94a3b8"/><rect x="48" y="44" width="52" height="14" rx="7" fill="#a3d977"/><rect x="98" y="48" width="14" height="6" rx="3" fill="#a3d977"/><rect x="53" y="22" width="5" height="24" rx="2.5" fill="#a3d977"/><rect x="72" y="22" width="5" height="24" rx="2.5" fill="#a3d977"/><circle cx="40" cy="47" r="9" fill="#2f9e44"/><circle cx="33" cy="42" r="7" fill="#37b24d"/><circle cx="44" cy="38" r="7" fill="#2f9e44"/><circle cx="35" cy="52" r="6" fill="#37b24d"/><circle cx="38" cy="45" r="2" fill="#fff"/><circle cx="38.5" cy="45" r="1" fill="#111"/><rect x="14" y="18" width="112" height="4" rx="2" fill="#475569"/><rect x="17" y="8" width="7" height="24" rx="2" fill="#334155"/><rect x="26" y="11" width="5" height="18" rx="1" fill="#64748b"/><rect x="116" y="8" width="7" height="24" rx="2" fill="#334155"/><rect x="109" y="11" width="5" height="18" rx="1" fill="#64748b"/></svg>';
+function rHome(){const dow=(new Date().getDay()+6)%7,tp=S.wk[dow],tpl=S.plans.find(p=>p.n==tp),cp=S.plans.find(p=>p.n==S.plan),sets=Object.keys(S.log).reduce((q,id)=>q+wdc(id),0);
+ const ac=active(),ended=todaySets()>0&&!ac,ce=ex(cur),cta=ac?['▶ Kontynuuj: '+(ce?esc(ce.n):'trening')+(cp?' · '+esc(cp.n):''),'log']:ended?null:cp?['▶ Rozpocznij: '+esc(cp.n)+' (~'+estTime(cp)+' min)','log']:tpl?['▶ Dziś w planie: '+esc(tpl.n)+' (~'+estTime(tpl)+' min)','tpl']:tp=="__rest"?null:['Wybierz plan na dziś','pl'];
+ $("t-home").innerHTML='<div class="card hero" style="text-align:center">'+LOGO+'<div class="big" style="font-size:28px">WeightUp</div><div class="mu">Twój dziennik siłowy</div><div class="stats"><span class="stat">🔥 Seria: <b>'+streak()+'</b></span><span class="stat">🏋️ Serii dziś: <b>'+sets+'</b></span>'+goalStat()+cyStat()+(isRest(today())?'<span class="stat">😴 Dzień odpoczynku</span>':'')+'</div>'+(cta?'<button id="hgo" style="margin-top:0">'+cta[0]+'</button>':ended?'<div class="mu">✅ Dzisiejszy trening zakończony</div><button class="g" id="hmore" style="width:100%;margin-top:8px">Dodaj kolejne serie</button>':'<div class="mu">😴 Dziś odpoczynek wg harmonogramu</div>')+'</div>'
+ +backupNudge()+todoCard()+tiles([["log","🏋️","Trening","Zapisuj serie"],["pl","📋","Plany","Twoje i gotowe"],["ex","📚","Ćwiczenia","Opisy i wyszukiwarka"],["pr","📈","Postęp","Wykresy i zdjęcia"],["kl","🧮","Kalkulatory","BMI, kalorie, 1RM"],["cal","📅","Kalendarz","Miesiące i odpoczynek"],["kd","🏃","Kardio","Bieżnia, schody…"],["iv","⏱️","Interwały","Tabata, EMOM, AMRAP"],["dz","📅","Dziś","Plan, przypomnienia, cele"],["rk","🏆","Rekordy","Najlepsze wyniki na ćwiczenie"],["wg","🎯","Cele tygodnia","Treningi, kardio, nawyki"],["nw","✅","Nawyki","Notatnik i przypomnienia"],["wi","📖","Wiedza","RIR i regeneracja"],["st","⚙️","Ustawienia","Profil, motyw, dane",1]]);bindGo();bindTodo();
+ if($("hmore"))$("hmore").onclick=()=>go("log");
+ if($("hgo"))$("hgo").onclick=()=>{if(cta[1]=="tpl"){S.plan=tpl.n;cur=tpl.ids[0]||cur;save();go("log")}else if(cta[1]=="log"&&!ac&&cp&&cp.ids.length){cur=cp.ids[0];go("log")}else go(cta[1])}}
+const psets=(p,id)=>p.cf&&p.cf[id]?p.cf[id]:Array.from({length:(p.sets&&p.sets[id])||3},()=>({}));
+const cfgp=(id,pl,k)=>{const c=cfg(id),q=pl&&psets(pl,id)[k],r=q&&q.rir!=null&&q.rir!==""?Object.assign({},c,{rir:[q.rir,q.rir]}):c;return dl()?Object.assign({},r,{rir:[r.rir[0]+1,r.rir[1]+1]}):r};
+const planSum=p=>'<ul style="margin:6px 0 0;padding-left:18px">'+p.ids.map(id=>{const c=cfg(id),a=psets(p,id),rr=a.map(x=>x.rir!=null&&x.rir!==""?x.rir:c.rir[0]).join("/"),rs=a.map(x=>fmt(x.rest||p.rest||REST[S.goal])).join("/");return'<li><b>'+ex(id).n+'</b> – '+a.length+' × '+c.lo+'–'+c.hi+' powt., RIR '+rr+', przerwy '+rs+'</li>'}).join('')+'</ul>';
+function rPl(){const hid=S.hid||[],vis=STARTERS.map((x,i)=>[x,i]).filter(([x])=>!hid.includes(x[0]));
+ $("t-pl").innerHTML='<button id="np">＋ Nowy plan</button><button class="g" id="cyb" style="width:100%;margin-top:8px">📆 Cykl treningowy i deload</button>'+(S.plans.length?S.plans.map((p,i)=>'<div class="card" style="margin-top:12px"><h2>'+esc(p.n)+(S.plan==p.n?' ✅':'')+'</h2><div class="mu">'+p.ids.length+' ćwiczeń · ~'+estTime(p)+' min</div><details><summary class="mu">Zobacz zawartość</summary>'+planSum(p)+'</details><div class="row" style="margin-top:8px"><button class="g" data-p="t|'+i+'">Trenuj dziś</button><button class="g" data-p="e|'+i+'">Edytuj</button><button class="g" data-p="d|'+i+'">Usuń</button></div></div>').join(''):'<div class="card mu" style="margin-top:12px">Nie masz jeszcze planów.</div>')
+ +wkCard()+'<details id="gp" class="card"'+(S.gc?'':' open')+'><summary>Gotowe plany startowe</summary>'+vis.map(([[n,ids],i])=>'<div class="set" style="display:block"><b>'+n+'</b><details><summary class="mu">Zobacz zawartość</summary>'+planSum({ids,sets:{},rest:0})+'</details><div class="row" style="margin-top:6px"><button class="g" data-p="l|'+i+'">Wczytaj</button><button class="g" data-p="h|'+i+'">Ukryj</button></div></div>').join('')+(hid.length?'<button class="g" style="margin-top:10px" data-p="u|0">Pokaż ukryte ('+hid.length+')</button>':'')+'</details>';
+ $("cyb").onclick=()=>go("cy");$("gp").ontoggle=()=>{S.gc=!$("gp").open;save()};
+ document.querySelectorAll("[data-wk]").forEach(el=>el.onchange=()=>{S.wk[el.dataset.wk]=el.value;save()});
+ $("np").onclick=()=>{let k=S.plans.length+1,n="Plan "+k;while(S.plans.some(p=>p.n==n))n="Plan "+(++k);S.plans.push({n,ids:[],sets:{},rest:0});S.pe=S.plans.length-1;save();go("pe")};
+ document.querySelectorAll("[data-p]").forEach(b=>{const[a,i]=b.dataset.p.split("|");b.onclick=()=>{
+  if(a=="t"){S.plan=S.plans[i].n;save();go("log")}
+  else if(a=="e"){S.pe=+i;go("pe")}
+  else if(a=="d"){if(S.plan==S.plans[i].n)S.plan="";S.plans.splice(i,1);save();render()}
+  else if(a=="h"){S.hid.push(STARTERS[i][0]);save();render()}
+  else if(a=="u"){S.hid=[];save();render()}
+  else{const[n,ids]=STARTERS[i];if(!S.plans.some(p=>p.n==n)){S.plans.push({n,ids:ids.slice(),sets:{},rest:0});save()}render()}}});
+}
+const rw=(id,o,c)=>['lo','hi'].map(k=>'<div><label>'+{lo:'Powt. od',hi:'Powt. do',r1:'RIR od',r2:'RIR do'}[k]+'</label><input type="number" inputmode="numeric" data-q="v|'+id+'|'+k+'" value="'+(o[k]??'')+'" placeholder="'+(k=='r1'?c.rir[0]:k=='r2'?c.rir[1]:c[k])+'"></div>').join('');
+function rPe(){const p=S.plans[S.pe];if(!p){tab="pl";return render()}
+ p.cf=p.cf||{};
+ const rs=v=>[0,30,60,90,120,180,240,300,360,480,600].map(t=>'<option value="'+t+'"'+(v==t?' selected':'')+'>'+(t?fmt(t):'domyślna')+'</option>').join('');
+ $("t-pe").innerHTML='<div class="card"><label>Nazwa planu</label><input id="pn2" value="'+esc(p.n)+'"><label>Domyślna przerwa planu</label><select id="prs">'+rs(p.rest)+'</select><div class="mu" style="margin-top:6px">Szacowany czas treningu: ~'+estTime(p)+' min</div></div>'
+ +'<div class="card"><label>Dodaj ćwiczenie</label><input id="pq" placeholder="🔍 Szukaj (PL / EN)" value="'+esc(S.pq||"")+'"><select data-q="a|"><option value="">Wybierz…</option>'+optg(E.filter(e=>!p.ids.includes(e.id)&&(!S.pq||norm(e.n+" "+e.en).includes(norm(S.pq)))),'')+'</select></div>'
+ +'<div class="card"><h2>Ćwiczenia</h2>'+(p.ids.length?p.ids.map((id,ix)=>{const c=cfg(id),o=S.ov[id]||{},a=psets(p,id);return'<div class="set"><b>'+ex(id).n+'</b><button class="g" data-q="x|'+id+'">✕</button></div><div class="row"><div><label>Liczba serii</label><input type="text" inputmode="numeric" data-q="n|'+id+'" value="'+a.length+'"></div>'+rw(id,o,c)+'</div>'+(ix<p.ids.length-1?'<div style="margin-top:6px"><label>Superseria z następnym ćwiczeniem</label><select data-q="m|'+id+'"><option value="0">Nie</option><option value="1"'+(p.ss&&p.ss[id]?' selected':'')+'>Tak (bez przerwy między)</option></select></div>':'')+a.map((x,i)=>'<div class="row" style="margin-top:6px"><div><label>Seria '+(i+1)+' · RIR</label><input type="text" inputmode="numeric" data-q="r|'+id+'|'+i+'" value="'+(x.rir??'')+'" placeholder="'+c.rir[0]+'"></div><div><label>Przerwa po serii</label><select data-q="t|'+id+'|'+i+'">'+rs(x.rest||0)+'</select></div></div>').join('')}).join('<hr style="border:0;border-top:1px solid var(--bd);margin:12px 0">'):'<div class="mu">Dodaj pierwsze ćwiczenie poniżej.</div>')+'</div>'
+ +'<button id="pdn">Gotowe</button>';
+ $("pn2").onchange=e=>{const n=e.target.value.trim();if(n&&!S.plans.some((q,i)=>q.n==n&&i!=S.pe)){if(S.plan==p.n)S.plan=n;p.n=n;save()}};
+ $("prs").onchange=e=>{p.rest=+e.target.value;save()};
+ $("pq").onchange=e=>{S.pq=e.target.value;rPe()};
+ $("pdn").onclick=()=>{S.pq="";save();if(H.length){tab=H.pop();render()}else go("pl")};
+ const cp=x=>p.cf[x]=psets(p,x).map(q=>Object.assign({},q)),sync=x=>{const rr=p.cf[x].map(q=>q.rir).filter(v=>v!==undefined&&v!=="");if(rr.length){const o=S.ov[x]=S.ov[x]||{};o.r1=Math.min(...rr);o.r2=Math.max(...rr)}};
+ document.querySelectorAll("[data-q]").forEach(el=>{const[a,x,y]=el.dataset.q.split("|");
+  if(a=='v')el.onchange=()=>{const v=el.value,o=S.ov[x]=S.ov[x]||{};if(v==='')delete o[y];else o[y]=+v;save()};
+  else if(a=='n')el.onchange=()=>{const k=Math.max(1,Math.min(12,parseInt(el.value)||3)),q=cp(x);while(q.length<k)q.push(Object.assign({},q[q.length-1]||{}));q.length=k;save();rPe()};
+  else if(a=='r')el.onchange=()=>{const q=cp(x),v=el.value.trim();if(v==="")delete q[y].rir;else q[y].rir=Math.max(0,Math.min(5,parseInt(v)||0));save();sync(x)};
+  else if(a=='m')el.onchange=()=>{p.ss=p.ss||{};p.ss[x]=el.value=='1';save()};
+  else if(a=='t')el.onchange=()=>{const q=cp(x);q[y].rest=+el.value;save()};
+  else if(a=='a')el.onchange=()=>{if(el.value){p.ids.push(el.value);save();rPe()}};
+  else el.onclick=()=>{p.ids=p.ids.filter(k=>k!=x);save();rPe()}});
+}
+let CM=0,CD=null;
+const MN=["Styczeń","Luty","Marzec","Kwiecień","Maj","Czerwiec","Lipiec","Sierpień","Wrzesień","Październik","Listopad","Grudzień"],DN=["Pn","Wt","Śr","Cz","Pt","So","Nd"];
+function rCal(){const T=tds(),now=new Date(),b=new Date(now.getFullYear(),now.getMonth()+CM,1),y=b.getFullYear(),m=b.getMonth(),dim=new Date(y,m+1,0).getDate(),lead=(b.getDay()+6)%7,pad=n=>String(n).padStart(2,"0"),k=d=>y+"-"+pad(m+1)+"-"+pad(d),cd=new Set(S.cardio.map(x=>x.d)),sel=CD||today();
+ let tr=0,rs=0;for(let d=1;d<=dim;d++){if(T.has(k(d)))tr++;else if(isRest(k(d)))rs++}
+ const st=streak(),l3=[0,1,2].every(i=>T.has(addD(today(),-i))),last=[...T].sort().pop(),ago=last?Math.round((new Date(today())-new Date(last))/864e5):null,
+ adv=l3?"Trenujesz 3 dni z rzędu – rozważ dzień przerwy.":ago>=3&&!isRest(today())?"Ostatni trening był "+ago+" dni temu. Czas wrócić na siłownię!":"Regeneracja w normie.",
+ cell=d=>{const key=k(d),t=T.has(key),r=!t&&isRest(key);return'<button class="dc" data-d="'+key+'" style="background:'+(t?'var(--ok)':r?'#3b82f6':'var(--bg)')+';color:'+(t||r?'#fff':'var(--tx)')+(key==today()?';outline:2px solid var(--ac)':'')+(key==sel?';box-shadow:0 0 0 2px var(--tx)':'')+'">'+d+'<small>'+(r?'😴':S.wo.filter(x=>x.d==key).length>1?'🏁×'+S.wo.filter(x=>x.d==key).length:S.wo.some(x=>x.d==key)?'🏁':cd.has(key)?'🏃':S.notes[key]?'✎':'')+'</small></button>'},
+ wos=S.wo.filter(x=>x.d==sel),[sy,sm,sd]=sel.split("-").map(Number),plan=S.wk[(new Date(sy,sm-1,sd).getDay()+6)%7],
+ ex2=Object.keys(S.log).map(id=>[id,(S.log[id].find(x=>x.d==sel)||{sets:[]}).sets]).filter(a=>a[1].length),cds=S.cardio.filter(x=>x.d==sel);
+ $("t-cal").innerHTML='<div class="card"><h2>🔥 Seria: '+st+' dni</h2><div class="mu">'+adv+'</div></div>'
+ +'<div class="card"><div class="row" style="align-items:center"><button class="g" data-cm="-1">‹</button><b style="text-align:center;flex:3">'+MN[m]+' '+y+'</b><button class="g" data-cm="1">›</button></div>'
+ +'<div class="cal" style="margin-top:10px">'+DN.map(x=>'<div class="mu" style="text-align:center;font-size:12px">'+x+'</div>').join('')+Array(lead).fill('<div></div>').join('')+Array.from({length:dim},(_,i)=>cell(i+1)).join('')+'</div>'
+ +'<div class="mu" style="margin-top:8px">🟩 trening · 🟦 odpoczynek · w tym miesiącu: '+tr+' treningów, '+rs+' dni odpoczynku</div><button class="g" data-cm="0" style="margin-top:8px">Dziś</button></div>'
+ +'<div class="card"><h2>'+sd+' '+MN[sm-1].toLowerCase()+' '+sy+'</h2>'+(plan?'<div class="mu">Harmonogram: '+(plan=="__rest"?"odpoczynek":esc(plan))+'</div>':'')
+ +wos.map(wo=>'<div style="background:var(--bg);border-radius:10px;padding:8px 10px;margin:8px 0">🏁 <b>Zakończony trening</b>'+(wo.plan?' · '+esc(wo.plan):'')+'<br><span class="mu">'+(wo.min?wo.min+' min · ':'')+wo.sets+' serii · '+wo.vol+' kg'+(wo.prs?' · 🏆 '+wo.prs:'')+(wo.feel?' · '+FEEL[wo.feel-1]:'')+'</span></div>').join('')+ex2.map(([id,sets])=>'<div class="set"><span><b>'+ex(id).n+'</b></span><span>'+sets.map(x=>x.kg+'×'+x.r).join(", ")+'</span></div>').join('')
+ +cds.map(x=>'<div class="set"><span>'+CT[x.t][1]+' '+CT[x.t][0]+'</span><span>'+x.min+' min</span></div>').join('')
+ +(!ex2.length&&!cds.length?'<div class="mu">Brak treningu tego dnia.</div>':'')
+ +'<button class="g" id="rdb" style="width:100%;margin:10px 0">'+(isRest(sel)?'Cofnij dzień odpoczynku':'😴 Oznacz jako dzień odpoczynku')+'</button><label>Notatka</label><textarea id="nb" placeholder="Samopoczucie, sen, ból…">'+esc(S.notes[sel]||"")+'</textarea></div>'+weeksCard(y,m);
+ document.querySelectorAll("[data-cm]").forEach(q=>q.onclick=()=>{if(q.dataset.cm=="0"){CM=0;CD=null}else CM+=+q.dataset.cm;rCal()});
+ document.querySelectorAll("[data-d]").forEach(q=>q.onclick=()=>{CD=q.dataset.d;rCal()});
+ $("rdb").onclick=()=>{S.rd[sel]=!isRest(sel);save();rCal()};
+ $("nb").onchange=e=>{S.notes[sel]=e.target.value;save()};
+}
+function rCx(){
+ $("t-cx").innerHTML='<div class="card"><label>Nazwa ćwiczenia</label><input id="cn"><label>Partia / podział</label><select id="cg">'+Object.entries(SG).map(([k,v])=>'<option value="'+k+'">'+GN[v[0]]+' – '+v[1]+'</option>').join('')+'</select><label>Typ</label><select id="cu2"><option value="1">Górne ciało (przyrost 2,5 kg)</option><option value="0">Dolne ciało (przyrost 5 kg)</option></select><label>Angażowane mięśnie (opcjonalnie)</label><input id="cm"><button id="cs">Zapisz ćwiczenie</button></div>';
+ $("cs").onclick=()=>{const n=$("cn").value.trim();if(!n){msg("Wpisz nazwę");return}const sg=$("cg").value,o={id:"c"+Date.now(),n,sg,g:SG[sg][0],u:+$("cu2").value,m:$("cm").value.trim()};S.cx.push(o);mk(o);save();if(H.length){tab=H.pop();render()}else go("ex")};
+}
+function rTl(){
+ $("t-tl").innerHTML='<div class="card"><label>Gryf</label><select id="br"><option value="20">20 kg</option><option value="15">15 kg</option><option value="10">10 kg</option><option value="0">Bez gryfu</option></select><label>Ciężar całkowity (kg)</label><input id="pk" type="number" inputmode="decimal"><div id="pr" class="big"></div><label>Zapis talerzy → kg (np. 25x4+10x2)</label><input id="nt" placeholder="25x4"><div id="nr" class="big"></div></div>';
+ const cl=()=>{const b=+$("br").value,k=parseFloat($("pk").value);let r=(k-b)/2;const a=[];if(k>b){[25,20,15,10,5,2.5,1.25].forEach(p=>{let n=0;while(r>=p-1e-9){n++;r-=p}if(n)a.push([p,n])})}
+  $("pr").innerHTML=a.length?a.map(([p,n])=>p+" × "+n).join(" + ")+' na stronę<div class="mu">Zapis: '+a.map(([p,n])=>p+"x"+n*2).join("+")+(r>.01?" (brakuje "+(r*2).toFixed(2)+" kg)":"")+'</div>':"";
+  let t=0,m;const re=/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+)/gi,v=$("nt").value;while(m=re.exec(v))t+=parseFloat(m[1].replace(",","."))*+m[2];$("nr").textContent=t?(t+b)+" kg"+(b?" (talerze "+t+" + gryf "+b+")":""):""};
+ ["br","pk","nt"].forEach(i=>$(i).oninput=cl);
+}
+function rSt(){$("t-st").innerHTML=tiles([["sp","👤","Profil i cel","Cel, wzrost, wiek, płeć"],["og","🛠️","Zachowanie","Asystent, RIR, Wstecz"],["th","🎨","Motyw","Jasny, ciemny, ultra"],["nf","🔔","Powiadomienia","Dźwięk, wibracja"],["sx","💾","Kopia danych","Eksport i import",1]]);bindGo()}
+function rSg(){const c=cfg();
+ $("t-sg").innerHTML='<div class="card"><select id="goal">'+Object.keys(G).map(k=>'<option value="'+k+'"'+(k==S.goal?' selected':'')+'>'+G[k].n+'</option>').join('')+'</select>'
+ +(S.goal=="wl"?'<div class="row"><div><label>Powt. od</label><input id="lo" type="number" inputmode="numeric" value="'+S.lo+'"></div><div><label>Powt. do</label><input id="hi" type="number" inputmode="numeric" value="'+S.hi+'"></div></div>':'')
+ +'<div class="mu" style="margin-top:8px">Zakres '+c.lo+'–'+c.hi+' powt., RIR '+c.rir[0]+'–'+c.rir[1]+', przerwa '+fmt(REST[S.goal])+'. Zakres i RIR dla pojedynczych ćwiczeń ustawisz w planie.</div></div>';
+ $("goal").onchange=e=>{S.goal=e.target.value;save();render()};
+ if($("lo")){$("lo").onchange=e=>{S.lo=Math.max(1,parseInt(e.target.value)||6);save();render()};$("hi").onchange=e=>{S.hi=Math.max(S.lo,parseInt(e.target.value)||8);save();render()}}
+}
+function rSp(){const c=cfg(),wt=S.bw.length?S.bw[S.bw.length-1].kg:0,bm=wt&&S.pf.h?Math.round(wt/Math.pow(S.pf.h/100,2)*10)/10:0;
+ $("t-sp").innerHTML='<div class="card"><h2>🎯 Cel treningowy</h2><select id="goal">'+Object.keys(G).map(k=>'<option value="'+k+'"'+(k==S.goal?' selected':'')+'>'+G[k].n+'</option>').join('')+'</select>'
+ +(S.goal=="wl"?'<div class="row"><div><label>Powt. od</label><input id="lo" type="number" inputmode="numeric" value="'+S.lo+'"></div><div><label>Powt. do</label><input id="hi" type="number" inputmode="numeric" value="'+S.hi+'"></div></div>':'')
+ +'<div class="mu" style="margin-top:8px">Zakres '+c.lo+'–'+c.hi+' powt., RIR '+c.rir[0]+'–'+c.rir[1]+', przerwa '+fmt(REST[S.goal])+'. Zakres i RIR dla serii ustawisz w planie.</div></div>'
+ +'<div class="card"><h2>👤 Profil</h2><div class="row"><div><label>Wzrost (cm)</label><input id="pfh" type="number" inputmode="numeric" value="'+(S.pf.h||"")+'"></div><div><label>Wiek</label><input id="pfa" type="number" inputmode="numeric" value="'+(S.pf.a||"")+'"></div><div><label>Płeć</label><select id="pfs"><option value="">—</option><option value="m"'+(S.pf.s=="m"?" selected":"")+'>M</option><option value="k"'+(S.pf.s=="k"?" selected":"")+'>K</option></select></div></div><div class="mu" style="margin-top:8px">'+(wt?'Waga: '+wt+' kg':'Wagę dodasz w zakładce Postęp')+(bm?' · BMI '+bm:'')+'</div></div>';
+ $("goal").onchange=e=>{S.goal=e.target.value;save();render()};
+ if($("lo")){$("lo").onchange=e=>{S.lo=Math.max(1,parseInt(e.target.value)||6);save();render()};$("hi").onchange=e=>{S.hi=Math.max(S.lo,parseInt(e.target.value)||8);save();render()}}
+ [["pfh","h"],["pfa","a"],["pfs","s"]].forEach(([i,k])=>$(i).onchange=e=>{S.pf[k]=k=="s"?e.target.value:(+e.target.value||0);save();render()});
+}
+const CT={tm:["Bieżnia","🏃"],st:["Schody (stairmaster)","🪜"],bk:["Rower","🚴"],or:["Orbitrek","🌀"],rw:["Wioślarz","🚣"]},nm=v=>parseFloat(String(v).replace(",",".")),pace=v=>{const m=60/v,s=Math.round((m%1)*60);return Math.floor(m)+(s==60?1:0)+":"+String(s%60).padStart(2,"0")};
+const wkC=()=>{const lim=new Date();lim.setDate(lim.getDate()-6);const L=dstr(lim),a=S.cardio.filter(x=>x.d>=L);return{min:a.reduce((q,x)=>q+x.min,0),km:a.reduce((q,x)=>q+(x.sp?x.sp*x.min/60:0),0)}},
+ bar=(v,g,l)=>g?'<div style="margin:8px 0"><div>'+l+': <b>'+Math.round(v*10)/10+'</b> / '+g+'</div><div style="height:8px;background:var(--bg);border-radius:4px;margin-top:4px"><div style="height:8px;width:'+Math.min(100,v/g*100)+'%;background:var(--ok);border-radius:4px"></div></div></div>':'';
+function rKd(){const t=S.ct||"tm",wk=wkC();
+ $("t-kd").innerHTML='<div class="card"><label>Rodzaj</label><select id="kt">'+Object.entries(CT).map(([k,v])=>'<option value="'+k+'"'+(k==t?' selected':'')+'>'+v[1]+' '+v[0]+'</option>').join('')+'</select><div class="row"><div><label>Czas (min)</label><input id="km" type="text" inputmode="decimal"></div>'+(t=="tm"||t=="bk"?'<div><label>Prędkość (km/h)</label><input id="ks" type="text" inputmode="decimal"></div>':'')+(t=="tm"?'<div><label>Nachylenie (%)</label><input id="ki" type="text" inputmode="decimal"></div>':'<div><label>Poziom / opór</label><input id="kl" type="text" inputmode="decimal"></div>')+'</div><div class="mu" id="kc" style="margin-top:6px"></div><button id="ka">Zapisz kardio</button></div>'
+ +'<div class="card"><h2>🎯 Cel tygodniowy</h2><div class="row"><div><label>Minuty</label><input id="gm" type="text" inputmode="numeric" value="'+(S.cg.min||"")+'"></div><div><label>Kilometry</label><input id="gk" type="text" inputmode="decimal" value="'+(S.cg.km||"")+'"></div></div>'+bar(wk.min,S.cg.min,"Czas (min)")+bar(wk.km,S.cg.km,"Dystans (km)")+(S.cg.min||S.cg.km?'':'<div class="mu" style="margin-top:6px">Ustaw cel, aby zobaczyć pasek postępu z ostatnich 7 dni.</div>')+'</div><div class="card"><h2>Historia</h2>'+(S.cardio.length?S.cardio.slice(-12).reverse().map(x=>{const i=S.cardio.indexOf(x);return'<div class="set"><span>'+CT[x.t][1]+' <b>'+CT[x.t][0]+'</b> · '+x.min+' min'+(x.sp?' · '+x.sp+' km/h (tempo '+pace(x.sp)+' min/km, ~'+(Math.round(x.sp*x.min/6)/10)+' km)':'')+(x.inc!=null?' · nachylenie '+x.inc+'%':'')+(x.lv?' · poziom '+x.lv:'')+'<br><span class="mu">'+x.d+'</span></span><button class="g" data-kd="'+i+'">✕</button></div>'}).join(''):'<div class="mu">Brak wpisów.</div>')+'</div>';
+ $("kt").onchange=e=>{S.ct=e.target.value;save();rKd()};$("gm").onchange=e=>{S.cg.min=nm(e.target.value)||0;save();rKd()};$("gk").onchange=e=>{S.cg.km=nm(e.target.value)||0;save();rKd()};
+ const g=i=>$(i)?nm($(i).value):NaN,cl=()=>{const m=g("km"),v=g("ks");$("kc").textContent=m>0&&v>0?"Dystans ok. "+(Math.round(v*m/6)/10)+" km · tempo "+pace(v)+" min/km":""};
+ ["km","ks"].forEach(i=>{if($(i))$(i).oninput=cl});
+ $("ka").onclick=()=>{const m=g("km");if(!(m>0)){msg("Wpisz czas");return}const o={d:today(),t,min:m};if(g("ks")>0)o.sp=g("ks");if(!isNaN(g("ki")))o.inc=g("ki");if(g("kl")>0)o.lv=g("kl");S.cardio.push(o);save();rKd()};
+ document.querySelectorAll("[data-kd]").forEach(b=>b.onclick=()=>{S.cardio.splice(+b.dataset.kd,1);save();rKd()});
+}
+function rRk(){const k=E.map(e=>[e,best(e.id)]).filter(([e,b])=>b.v>0).sort((a,b)=>b[1].v-a[1].v);
+ const q=norm(S.rq||""),kf=q?k.filter(([e])=>norm(e.n+" "+e.en).includes(q)):k;
+ $("t-rk").innerHTML='<div class="card"><input id="rqs" placeholder="🔍 Szukaj ćwiczenia (PL / EN)" value="'+esc(S.rq||"")+'"></div>'+recFeed()+(kf.length?kf.map(([e,b],i)=>'<div class="card"><h2>'+(i<3?["🥇","🥈","🥉"][i]:"🏆")+' '+e.n+'</h2><div class="big">'+b.kg+' kg × '+b.r+'</div><div class="mu">Szacowany 1RM: '+b.v+' kg</div></div>').join(''):(q?'<div class="card mu">Brak wyników dla tej frazy.</div>':'<div class="card mu">Rekordy pojawią się po pierwszych zapisanych seriach.</div>'));
+ $("rqs").oninput=e=>{S.rq=e.target.value;rRk()}}
+function rNf(){const n=S.nt;
+ $("t-nf").innerHTML='<div class="card"><h2>Gdy przerwa się skończy</h2>'+[["snd","🔊 Dźwięk"],["vib","📳 Wibracja"],["ntf","🔔 Powiadomienie systemowe"]].map(([k,l])=>'<div class="set"><span>'+l+'</span><button class="g" data-nt="'+k+'">'+(n[k]?"Wł.":"Wył.")+'</button></div>').join('')+'<div class="set"><span>⏱ Czas dzwonienia</span></div><div class="chips">'+[10,20,30,60].map(v=>'<button class="chip'+((n.dur||20)==v?' on':'')+'" data-dur="'+v+'">'+v+' s</button>').join('')+'</div><button id="ntt">Test alarmu</button><div class="mu" style="margin-top:8px">Działa, gdy aplikacja jest otwarta (także w tle). Przy zablokowanym ekranie lub zamkniętej stronie przeglądarka może wstrzymać alarm, a powiadomienia systemowe mogą być w tym oknie zablokowane.</div></div>';
+ document.querySelectorAll("[data-nt]").forEach(b=>b.onclick=()=>{const k=b.dataset.nt;if(k=="ntf"&&!n.ntf){if(window.Notification)Notification.requestPermission().then(p=>{n.ntf=p=="granted";save();rNf()});else msg("Brak obsługi powiadomień");return}n[k]=!n[k];save();rNf()});
+ $("ntt").onclick=()=>{alarm("Test: alarm przerwy działa");const b=$("tm");b.classList.remove("hide");b.textContent="⏰ Test alarmu – dotknij, aby wyłączyć"};
+ document.querySelectorAll("[data-dur]").forEach(b=>b.onclick=()=>{n.dur=+b.dataset.dur;save();rNf()});
+}
+function rSx(){const lb=S.lb?Math.round((new Date(today())-new Date(S.lb))/864e5):null;
+ $("t-sx").innerHTML='<div class="card"><h2>💾 Kopia zapasowa</h2><div class="mu">Ostatnia kopia do pliku: <b>'+(S.lb?S.lb+' ('+(lb==0?'dziś':lb+' dni temu')+')':'jeszcze nie robiona')+'</b></div><button id="bsv">💾 Zapisz kopię do pliku</button><label>Wczytaj kopię z pliku (.json)</label><input id="bfl" type="file" accept=".json,application/json">'+(PB?'<div class="card" style="margin-top:10px;border-color:var(--ac)"><b>Znaleziono kopię</b><div class="mu">'+esc((PB.exported||"").slice(0,10))+' · wersja danych '+PB.schema+'<br>'+summ(PB.d)+'</div><button id="bap">Wczytaj i zastąp dane</button><button class="g" id="bcn" style="width:100%;margin-top:8px">Anuluj</button></div>':'')+'<button class="g" id="bun" style="width:100%;margin-top:10px">↩️ Cofnij ostatni import</button></div>'
+ +'<div class="card"><h2>🛡️ Jak chronione są dane</h2><div class="mu">Plik kopii to zwykły tekst JSON z numerem wersji (format 1, schemat '+SCHEMA+'). Nowsze wersje aplikacji wczytują starsze pliki i uzupełniają brakujące pola, więc aktualizacje nie kasują historii. Przed każdym importem powstaje kopia do cofnięcia, a raz dziennie aplikacja zapisuje automatyczną kopię w przeglądarce. W pliku są też zdjęcia.</div></div>'
+ +'<details class="card"><summary>Ręczne kopiowanie (tekst)</summary><div class="mu" style="margin:6px 0">Awaryjnie: skopiuj tekst poniżej albo wklej zapis i dotknij „Importuj”.</div><textarea id="ex"></textarea><div class="row"><button id="xe">Pokaż dane</button><button id="xi">Importuj</button></div></details>';
+ $("bsv").onclick=async()=>{const txt=JSON.stringify(backupObj(),null,1),name="weightup-kopia-"+today()+".json";let c=null;try{c=window.claude?await claude.use("downloads"):null}catch(e){}
+  if(!c){msg("Zapis pliku niedostępny w tym widoku – użyj ręcznego kopiowania");return}
+  try{await c.save({filename:name,data:txt});S.lb=today();save();rSx();msg("Kopia zapisana ✔")}catch(e){if(e&&e.code=="declined")return;msg("Nie udało się zapisać pliku ("+(e&&e.code||"błąd")+")")}};
+ $("bfl").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{PB=parseBackup(r.result)}catch(x){PB=null;msg("To nie jest plik kopii WeightUp")}rSx()};r.readAsText(f)};
+ if($("bap"))$("bap").onclick=()=>{applyBackup(PB.d);PB=null;render();msg("Dane wczytane ✔ (można cofnąć w Ustawieniach → Kopia danych)")};
+ if($("bcn"))$("bcn").onclick=()=>{PB=null;rSx()};
+ $("bun").onclick=()=>{try{const r=localStorage.getItem("trening_undo");if(!r)throw 0;S=migrate(JSON.parse(r));save();render();msg("Przywrócono dane sprzed importu")}catch(x){msg("Brak danych do cofnięcia")}};
+ $("xe").onclick=()=>{$("ex").value=JSON.stringify(backupObj());$("ex").select()};
+ $("xi").onclick=()=>{try{PB=parseBackup($("ex").value);rSx()}catch(e){msg("Błędne dane")}};
+}
+$("hm").onclick=()=>{H.length=0;tab="home";render();scrollTo(0,0)};$("bk").onclick=()=>{if(H.length){tab=H.pop();render();scrollTo(0,0)}};
+$("tm").onclick=()=>{stopAlarm();clearInterval(TI);clearTimeout(TT);TE=0;TD=true;$("tm").classList.add("hide")};
+applyTheme();setLock();setInterval(remCheck,20000);render();
+</script></body></html>
