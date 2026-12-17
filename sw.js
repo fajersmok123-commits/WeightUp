@@ -1,7 +1,7 @@
 const CACHE_NAME = "weightup-v1";
 const APP_FILES = [
   "./",
-  "./index.html",
+  "./WeightUP.html",
   "./manifest.webmanifest",
   "./icons/icon.svg"
 ];
