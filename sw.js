@@ -1,7 +1,7 @@
 const CACHE_NAME = "weightup-v1";
 const APP_FILES = [
   "./",
-  "./WeightUP.html",
+  "./index.html",
   "./manifest.webmanifest",
   "./icons/icon.svg"
 ];
@@ -35,7 +35,7 @@ self.addEventListener("fetch", (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }
         return response;
-      }).catch(() => caches.match("./WeightUP.html"));
+      }).catch(() => caches.match("./index.html"));
     })
   );
 });
