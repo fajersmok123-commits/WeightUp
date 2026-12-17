@@ -17,4 +17,4 @@
 ## Ważne
 - Nie uruchamiaj PWA przez `file://`; Service Worker wymaga HTTPS (localhost jest wyjątkiem).
 - Dane treningowe nadal są przechowywane lokalnie w przeglądarce (`localStorage`). Nie ma synchronizacji ani automatycznej kopii zapasowej w chmurze.
-- Po aktualizacji wersji aplikacji Service Worker używa nowego cache `weightup-v2`. Jeśli przeglądarka nadal pokazuje starą wersję, zamknij i ponownie otwórz stronę lub wyczyść dane witryny.
+- Po aktualizacji wersji aplikacji Service Worker używa nowego cache `weightup-v3`. Jeśli przeglądarka nadal pokazuje starą wersję, zamknij i ponownie otwórz stronę lub wyczyść dane witryny.

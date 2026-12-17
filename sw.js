@@ -1,4 +1,4 @@
-const CACHE_NAME = "weightup-v2";
+const CACHE_NAME = "weightup-v3";
 const APP_FILES = [
   "./",
   "./index.html",

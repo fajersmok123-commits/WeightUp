@@ -2,6 +2,15 @@
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>WeightUp</title>
+<meta name="theme-color" content="#0f1115">
+<meta name="description" content="WeightUp – dziennik treningowy. Zapisuj serie, powtórzenia, RIR i monitoruj progres.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WeightUp">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <meta name="claude:search" content="Prosta aplikacja treningowa na telefon do zapisywania serii, powtórzeń i RIR. Podpowiada, kiedy zwiększyć lub zmniejszyć ciężar, i zawiera opisy ćwiczeń z błędami technicznymi, mięśniami i ryzykiem bólu. Wygląd: ciemny lub jasny, duże przyciski, zakładki. Podobna do dzienników treningowych typu Strong.">
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--tx:#1a1d21;--mu:#6b7280;--ac:#2563eb;--ok:#16a34a;--wa:#d97706;--er:#dc2626;--bd:#e5e7eb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -869,9 +878,7 @@ function rSx(){const lb=S.lb?Math.round((new Date(today())-new Date(S.lb))/864e5
  $("t-sx").innerHTML='<div class="card"><h2>💾 Kopia zapasowa</h2><div class="mu">Ostatnia kopia do pliku: <b>'+(S.lb?S.lb+' ('+(lb==0?'dziś':lb+' dni temu')+')':'jeszcze nie robiona')+'</b></div><button id="bsv">💾 Zapisz kopię do pliku</button><label>Wczytaj kopię z pliku (.json)</label><input id="bfl" type="file" accept=".json,application/json">'+(PB?'<div class="card" style="margin-top:10px;border-color:var(--ac)"><b>Znaleziono kopię</b><div class="mu">'+esc((PB.exported||"").slice(0,10))+' · wersja danych '+PB.schema+'<br>'+summ(PB.d)+'</div><button id="bap">Wczytaj i zastąp dane</button><button class="g" id="bcn" style="width:100%;margin-top:8px">Anuluj</button></div>':'')+'<button class="g" id="bun" style="width:100%;margin-top:10px">↩️ Cofnij ostatni import</button></div>'
  +'<div class="card"><h2>🛡️ Jak chronione są dane</h2><div class="mu">Plik kopii to zwykły tekst JSON z numerem wersji (format 1, schemat '+SCHEMA+'). Nowsze wersje aplikacji wczytują starsze pliki i uzupełniają brakujące pola, więc aktualizacje nie kasują historii. Przed każdym importem powstaje kopia do cofnięcia, a raz dziennie aplikacja zapisuje automatyczną kopię w przeglądarce. W pliku są też zdjęcia.</div></div>'
  +'<details class="card"><summary>Ręczne kopiowanie (tekst)</summary><div class="mu" style="margin:6px 0">Awaryjnie: skopiuj tekst poniżej albo wklej zapis i dotknij „Importuj”.</div><textarea id="ex"></textarea><div class="row"><button id="xe">Pokaż dane</button><button id="xi">Importuj</button></div></details>';
- $("bsv").onclick=async()=>{const txt=JSON.stringify(backupObj(),null,1),name="weightup-kopia-"+today()+".json";let c=null;try{c=window.claude?await claude.use("downloads"):null}catch(e){}
-  if(!c){msg("Zapis pliku niedostępny w tym widoku – użyj ręcznego kopiowania");return}
-  try{await c.save({filename:name,data:txt});S.lb=today();save();rSx();msg("Kopia zapisana ✔")}catch(e){if(e&&e.code=="declined")return;msg("Nie udało się zapisać pliku ("+(e&&e.code||"błąd")+")")}};
+ $("bsv").onclick=()=>{const txt=JSON.stringify(backupObj(),null,1),name="weightup-kopia-"+today()+".json";try{const blob=new Blob([txt],{type:"application/json;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.style.display="none";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);S.lb=today();save();rSx();msg("Kopia pobrana ✔")}catch(e){msg("Nie udało się pobrać kopii. Użyj ręcznego kopiowania.")}};
  $("bfl").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{PB=parseBackup(r.result)}catch(x){PB=null;msg("To nie jest plik kopii WeightUp")}rSx()};r.readAsText(f)};
  if($("bap"))$("bap").onclick=()=>{applyBackup(PB.d);PB=null;render();msg("Dane wczytane ✔ (można cofnąć w Ustawieniach → Kopia danych)")};
  if($("bcn"))$("bcn").onclick=()=>{PB=null;rSx()};
@@ -882,4 +889,7 @@ function rSx(){const lb=S.lb?Math.round((new Date(today())-new Date(S.lb))/864e5
 $("hm").onclick=()=>{H.length=0;tab="home";render();scrollTo(0,0)};$("bk").onclick=()=>{if(H.length){tab=H.pop();render();scrollTo(0,0)}};
 $("tm").onclick=()=>{stopAlarm();clearInterval(TI);clearTimeout(TT);TE=0;TD=true;$("tm").classList.add("hide")};
 applyTheme();setLock();setInterval(remCheck,20000);render();
+if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(()=>{}));
+}
 </script></body></html>
